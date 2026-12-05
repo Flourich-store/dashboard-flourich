@@ -439,21 +439,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Cabang aktif: kasir melihat badge, SUPER_ADMIN mendapat pemilih cabang */
-    .cabang-select {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background-color: var(--bg);
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-family: inherit;
-      color: var(--slate-600);
-      border: 1px solid var(--border);
-      max-width: 190px;
-    }
-
     /* Filter cabang di dalam tiap modul (header tidak lagi punya pemilih) */
     .cabang-modul {
       display: inline-flex;
@@ -539,111 +524,6 @@
       box-shadow: var(--shadow-sm);
       border: 1px solid var(--border-color);
       transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-    }
-
-    .kpi-card {
-      position: relative;
-      overflow: hidden;
-      min-height: 132px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .kpi-card:hover {
-      box-shadow: var(--shadow);
-      transform: translateY(-2px);
-    }
-
-    .kpi-card::after {
-      content: '';
-      position: absolute;
-      right: -18px;
-      top: -18px;
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.09) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .kpi-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--slate-600);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .kpi-icon {
-      width: 38px;
-      height: 38px;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      font-size: 15px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-      transition: transform 0.25s ease;
-    }
-
-    .kpi-card:hover .kpi-icon {
-      transform: scale(1.08) rotate(-4deg);
-    }
-
-    .kpi-icon--tx {
-      color: #047857;
-      background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 55%, #a7f3d0 100%);
-    }
-
-    .kpi-icon--omset {
-      color: #0e7490;
-      background: linear-gradient(145deg, #ecfeff 0%, #cffafe 55%, #a5f3fc 100%);
-    }
-
-    .kpi-icon--laba {
-      color: #b45309;
-      background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
-    }
-
-    .kpi-icon--top {
-      color: #6d28d9;
-      background: linear-gradient(145deg, #f5f3ff 0%, #ede9fe 55%, #ddd6fe 100%);
-    }
-
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--primary);
-      letter-spacing: -0.5px;
-      line-height: 1.15;
-    }
-
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--slate-400);
-      margin-top: 6px;
-      font-weight: 500;
-    }
-
-    .kpi-footer {
-      margin-top: 10px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-
-    .kpi-footer span {
-      font-size: 11px;
-      color: var(--slate-400);
-      font-weight: 600;
-    }
-
-    .kpi-footer-value {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--green);
-      margin-top: 2px;
     }
 
     /* ============================================================ */
@@ -1148,9 +1028,6 @@
     .stsum--total .stsum-dot { background: #10b981; }
     .stsum--out .stsum-dot { background: #ef4444; }
     .stsum--low .stsum-dot { background: #f59e0b; }
-    .stsum--gold .stsum-dot { background: #d97706; }
-    .stsum--gold .stsum-num { color: #92400e; }
-    html.theme-dark .stsum--gold .stsum-num { color: #fcd34d; }
 
     .stsum--out .stsum-num { color: #b91c1c; }
     .stsum--low .stsum-num { color: #92400e; }
@@ -1717,7 +1594,6 @@
     }
 
     /* FILTERS & INPUTS */
-    .filter-panel,
     .filter-row {
       display: flex;
       flex-wrap: wrap;
@@ -1731,50 +1607,9 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .filter-panel {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 14px;
-      margin-bottom: 0;
-    }
-
-    .filter-panel-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--slate-600);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .filter-panel-head i {
-      width: 28px;
-      height: 28px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      color: #047857;
-      background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
-      font-size: 12px;
-    }
-
-    .filter-panel-body {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: flex-end;
-    }
-
     .filter-group {
       flex: 1;
       min-width: 160px;
-    }
-
-    .filter-panel-body .btn-bar {
-      margin-top: 0;
     }
 
     label {
@@ -2935,9 +2770,6 @@
       .rank-name { white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word; }
       .rank-meta { grid-column: 2; margin-left: 0; justify-content: flex-start; gap: 10px; }
       .rank-omset { min-width: 0; }
-      .kpi-title { font-size: 12px; }
-      .kpi-value { font-size: 18px; }
-      .kpi-sub { font-size: 11px; white-space: normal; word-wrap: break-word; line-height: 1.2; }
       .app-header {
         position: sticky !important;
         top: 0 !important;
@@ -3020,14 +2852,8 @@
       .header-info .btn-logout { margin-left: auto; }
       .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .card { padding: 16px; }
-      .kpi-card { min-height: 0; }
-      .kpi-icon { width: 34px; height: 34px; font-size: 13px; }
-      .filter-row,
-      .filter-panel { padding: 14px; }
+      .filter-row { padding: 14px; }
       .filter-row { flex-direction: column; align-items: stretch; }
-      .filter-panel-body { flex-direction: column; align-items: stretch; }
-      .filter-panel-body .btn-bar { margin-top: 0; width: 100%; }
-      .kpi-card:hover { transform: none; }
       .btn-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .table-responsive { border-radius: 12px; }
       .chart-box { padding: 12px; }
@@ -3118,13 +2944,9 @@
       /* Mobile kecil: kartu KPI 1 kolom — 2 kolom membuat label uppercase
          (HPP TERJUAL, LABA BERSIH) terpotong di kartu ±147px */
       .hero-stats { grid-template-columns: 1fr; }
-      .kpi-title { font-size: 13px; }
-      .kpi-value { font-size: 20px; }
-      .kpi-sub { font-size: 12px; }
       .logo-left { height: 30px; max-width: 120px; }
       .login-card { padding: 24px 20px; }
-      .filter-row,
-      .filter-panel {
+      .filter-row {
         padding: 12px;
       }
       .modal-content {
@@ -3147,12 +2969,6 @@
       .tabel-produk th, .tabel-produk td { padding: 8px 4px; }
       .tabel-penjualan th, .tabel-keuangan th, .tabel-produk th
       { font-size: 10px; letter-spacing: 0; text-transform: none; }
-    }
-
-    @media (max-width: 600px) {
-      .hide-on-mobile {
-        display: none !important;
-      }
     }
 
     @media (min-width: 769px) {
@@ -3218,7 +3034,6 @@
     html.theme-fading .app-header,
     html.theme-fading .sidebar,
     html.theme-fading .card,
-    html.theme-fading .filter-panel,
     html.theme-fading .filter-row,
     html.theme-fading .table-responsive,
     html.theme-fading .chart-box,
@@ -3319,12 +3134,6 @@
       border: 1px solid rgba(148, 163, 184, 0.22);
     }
 
-    html.theme-dark .cabang-select {
-      background: rgba(148, 163, 184, 0.08);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-
     /* btn-logout dark: handled by --logout-* CSS variables */
 
     /* --- Cards / KPI (dark) --- */
@@ -3334,50 +3143,12 @@
       box-shadow: var(--shadow-sm);
     }
 
-    html.theme-dark .kpi-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 20px;
-      right: 20px;
-      height: 2px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.6), transparent);
-    }
-
-    html.theme-dark .kpi-card::after {
-      background: radial-gradient(circle, rgba(52, 211, 153, 0.12) 0%, transparent 70%);
-    }
-
-    html.theme-dark .kpi-card:hover {
-      box-shadow: var(--shadow);
-      transform: translateY(-3px);
-      border-color: rgba(52, 211, 153, 0.3);
-    }
-
-    html.theme-dark .kpi-title { color: #94a3b8; }
-    html.theme-dark .kpi-icon { box-shadow: none; }
-
-    html.theme-dark .kpi-icon--tx { color: #34d399; background: rgba(16, 185, 129, 0.16); box-shadow: 0 0 20px rgba(16, 185, 129, 0.22); }
-    html.theme-dark .kpi-icon--omset { color: #22d3ee; background: rgba(34, 211, 238, 0.14); box-shadow: 0 0 20px rgba(34, 211, 238, 0.18); }
-    html.theme-dark .kpi-icon--laba { color: #fbbf24; background: rgba(251, 191, 36, 0.14); box-shadow: 0 0 20px rgba(251, 191, 36, 0.18); }
-    html.theme-dark .kpi-icon--top { color: #a78bfa; background: rgba(167, 139, 250, 0.16); box-shadow: 0 0 20px rgba(167, 139, 250, 0.2); }
-
-    html.theme-dark .kpi-value { color: #f1f5f9; text-shadow: 0 0 24px rgba(52, 211, 153, 0.25); }
-    html.theme-dark .kpi-footer { border-top: 1px solid rgba(148, 163, 184, 0.12); }
-    html.theme-dark .kpi-footer span { color: #64748b; }
-    html.theme-dark .kpi-footer-value { color: #34d399; }
-
     /* --- Filter & Input (dark) --- */
-    html.theme-dark .filter-panel,
     html.theme-dark .filter-row {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
       border: 1px solid rgba(148, 163, 184, 0.13);
       box-shadow: var(--shadow-sm);
     }
-
-    html.theme-dark .filter-panel-head { color: #94a3b8; }
-    html.theme-dark .filter-panel-head i { color: #34d399; background: rgba(16, 185, 129, 0.14); }
 
     html.theme-dark label { color: #94a3b8; }
 
@@ -3453,13 +3224,6 @@
       background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.16), transparent 45%),
         radial-gradient(circle at bottom left, rgba(45, 212, 191, 0.1), transparent 45%),
         #070b16;
-    }
-
-    html.theme-dark .login-card {
-      background: linear-gradient(160deg, #0a101c 0%, #0e1b33 100%);
-      border: 1px solid var(--ink-border);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(16, 185, 129, 0.08);
-      color: var(--ink-text);
     }
 
     /* Identitas ink dulu ada di aturan base; sekarang dikembalikan khusus tema
@@ -4477,7 +4241,6 @@
     /* ---------- Kartu, filter, tabel modul lain ---------- */
     .card,
     .filter-row,
-    .filter-panel,
     .chart-box,
     .table-responsive {
       border-radius: 18px;
