@@ -3806,9 +3806,11 @@
       --shadow: 0 2px 6px rgba(11, 18, 32, 0.05), 0 26px 50px -30px rgba(11, 18, 32, 0.45);
 
       /* --- Token hero (mode terang) --- */
+      /* Aura hero sengaja kecil & tinggi: versi 900px sebelumnya turun sampai
+         deretan kartu metrik dan tampak sebagai bercak hijau liar. */
       --hero-bg:
-        radial-gradient(900px 420px at 90% -20%, rgba(16, 185, 129, 0.10), transparent 62%),
-        radial-gradient(620px 320px at 2% 112%, rgba(45, 212, 191, 0.07), transparent 60%),
+        radial-gradient(720px 280px at 94% -36%, rgba(16, 185, 129, 0.07), transparent 58%),
+        radial-gradient(520px 250px at 0% 112%, rgba(45, 212, 191, 0.05), transparent 58%),
         linear-gradient(168deg, #ffffff 0%, #fbfdfc 56%, #f3faf6 100%);
       --hero-line: rgba(11, 18, 32, 0.08);
       --hero-line-strong: rgba(11, 18, 32, 0.14);
@@ -3868,8 +3870,8 @@
 
       /* --- Token hero (mode gelap) --- */
       --hero-bg:
-        radial-gradient(880px 420px at 88% -18%, rgba(52, 211, 153, 0.20), transparent 62%),
-        radial-gradient(600px 320px at 4% 110%, rgba(45, 212, 191, 0.12), transparent 60%),
+        radial-gradient(720px 300px at 92% -32%, rgba(52, 211, 153, 0.13), transparent 60%),
+        radial-gradient(520px 250px at 2% 110%, rgba(45, 212, 191, 0.09), transparent 58%),
         linear-gradient(158deg, #101f36 0%, #0d1728 54%, #0b2b28 100%);
       --hero-line: rgba(255, 255, 255, 0.11);
       --hero-line-strong: rgba(255, 255, 255, 0.18);
@@ -3919,9 +3921,11 @@
     html, body { background-color: var(--bg-main) !important; }
 
     body {
+      /* Latar halaman hanya rona tipis di tepi atas/bawah; versi 520px
+         sebelumnya membentuk bercak hijau yang terlihat di samping hero. */
       background-image:
-        radial-gradient(1000px 520px at 100% 0%, rgba(16, 185, 129, 0.07), transparent 60%),
-        radial-gradient(800px 460px at 0% 100%, rgba(45, 212, 191, 0.05), transparent 58%);
+        radial-gradient(860px 340px at 100% -12%, rgba(16, 185, 129, 0.04), transparent 55%),
+        radial-gradient(680px 340px at 0% 106%, rgba(45, 212, 191, 0.035), transparent 55%);
       letter-spacing: -0.006em;
     }
 
@@ -4260,6 +4264,9 @@
     .hero-stats { gap: 12px; margin-top: 22px; }
 
     .hstat {
+      /* position wajib: tanpa ini glow ::after (right/top negatif) menempel
+         ke .hero dan bocor keluar kartu sebagai bercak hijau. */
+      position: relative;
       background: var(--hero-tile);
       border: 1px solid var(--hero-line);
       border-radius: 16px;
@@ -4389,10 +4396,17 @@
     }
 
     .section-title i {
+      /* Ikon wajib flex-center: sebelumnya display block membuat glyph
+         menempel di pojok kiri-atas kotak 28px sehingga terlihat melenceng. */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 28px;
       width: 28px;
       height: 28px;
       border-radius: 9px;
       font-size: 12px;
+      line-height: 1;
       background: rgba(16, 185, 129, 0.10);
       color: #059669;
       box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.14);
