@@ -3783,6 +3783,924 @@
       .tabel-keuangan th, .tabel-keuangan td,
       .tabel-produk th, .tabel-produk td { padding: 8px 3px; font-size: 10.5px; }
     }
+
+    /* ============================================================
+       DESAIN v15 - ROMBAK TAMPILAN (mengikuti tema)
+       Semua permukaan, termasuk hero, memakai token tema: mode
+       terang = seluruhnya terang, mode gelap = seluruhnya gelap.
+       Hanya CSS (+1 kelas ikon di JS): markup & perilaku tetap.
+       ============================================================ */
+
+    :root {
+      --bg-main: #f2f4f8;
+      --bg-surface: #ffffff;
+      --card-bg: #ffffff;
+      --border-color: #e4e8ef;
+      --border: #e4e8ef;
+      --text-primary: #0b1220;
+      --text-secondary: #66738a;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --radius-lg: 28px;
+      --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.04), 0 14px 30px -24px rgba(11, 18, 32, 0.4);
+      --shadow: 0 2px 6px rgba(11, 18, 32, 0.05), 0 26px 50px -30px rgba(11, 18, 32, 0.45);
+
+      /* --- Token hero (mode terang) --- */
+      --hero-bg:
+        radial-gradient(900px 420px at 90% -20%, rgba(16, 185, 129, 0.10), transparent 62%),
+        radial-gradient(620px 320px at 2% 112%, rgba(45, 212, 191, 0.07), transparent 60%),
+        linear-gradient(168deg, #ffffff 0%, #fbfdfc 56%, #f3faf6 100%);
+      --hero-line: rgba(11, 18, 32, 0.08);
+      --hero-line-strong: rgba(11, 18, 32, 0.14);
+      --hero-text: #0b1220;
+      --hero-muted: #66738a;
+      --hero-accent: #047857;
+      --hero-tile: #ffffff;
+      --hero-tile-shadow: 0 1px 2px rgba(11, 18, 32, 0.04), 0 12px 26px -24px rgba(11, 18, 32, 0.55);
+      --hero-shadow: 0 1px 2px rgba(11, 18, 32, 0.04), 0 30px 60px -46px rgba(11, 18, 32, 0.5);
+      --hero-field: #ffffff;
+      --hero-sheen: radial-gradient(620px 220px at 12% -40%, rgba(16, 185, 129, 0.10), transparent 62%);
+      --hero-chip: #ffffff;
+      --hero-chip-text: #475569;
+      --hero-chip-active-bg: linear-gradient(135deg, #0f9d78 0%, #047857 100%);
+      --hero-chip-active-text: #ffffff;
+      --hero-trend-bg: #f7faf9;
+      --hero-tip-bg: #ffffff;
+      --hero-tip-text: #0b1220;
+      --hero-tip-muted: #66738a;
+      --pos-text: #047857;
+      --pos-bg: rgba(16, 185, 129, 0.12);
+      --pos-line: rgba(16, 185, 129, 0.32);
+      --neg-text: #b91c1c;
+      --neg-bg: rgba(244, 63, 94, 0.12);
+      --neg-line: rgba(248, 113, 113, 0.35);
+      --flat-text: #475569;
+      --flat-bg: rgba(148, 163, 184, 0.14);
+      --flat-line: rgba(148, 163, 184, 0.35);
+
+      /* --- Token sidebar (mode terang) --- */
+      --sb-bg: linear-gradient(180deg, #ffffff 0%, #f7faf9 100%);
+      --sb-border: #e6eaf0;
+      --sb-text: #5b6b80;
+      --sb-hover: rgba(11, 18, 32, 0.045);
+      --sb-active-text: #0b1220;
+      --sb-active-bg: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(16, 185, 129, 0.02));
+      --sb-active-ring: rgba(16, 185, 129, 0.18);
+      --sb-icon: #8494a8;
+      --sb-icon-active: #047857;
+      --sb-icon-bg: rgba(16, 185, 129, 0.12);
+      --sb-label: #94a3b8;
+    }
+
+    html.theme-dark,
+    html.dark-mode,
+    :root.dark-mode,
+    body.dark-mode {
+      --bg-main: #060a13;
+      --bg-surface: #0c1523;
+      --card-bg: #0c1523;
+      --border-color: rgba(148, 163, 184, 0.14);
+      --border: rgba(148, 163, 184, 0.14);
+      --text-primary: #e9eff8;
+      --text-secondary: #93a2b8;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 34px -26px rgba(0, 0, 0, 0.9);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 30px 60px -34px rgba(0, 0, 0, 0.95);
+
+      /* --- Token hero (mode gelap) --- */
+      --hero-bg:
+        radial-gradient(880px 420px at 88% -18%, rgba(52, 211, 153, 0.20), transparent 62%),
+        radial-gradient(600px 320px at 4% 110%, rgba(45, 212, 191, 0.12), transparent 60%),
+        linear-gradient(158deg, #101f36 0%, #0d1728 54%, #0b2b28 100%);
+      --hero-line: rgba(255, 255, 255, 0.11);
+      --hero-line-strong: rgba(255, 255, 255, 0.18);
+      --hero-text: #f3f7fd;
+      --hero-muted: #9aabc2;
+      --hero-accent: #6ee7b7;
+      --hero-tile: rgba(255, 255, 255, 0.045);
+      --hero-tile-shadow: none;
+      --hero-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 46px 90px -60px #000;
+      --hero-field: rgba(255, 255, 255, 0.07);
+      --hero-sheen: radial-gradient(620px 220px at 10% -40%, rgba(255, 255, 255, 0.12), transparent 62%);
+      --hero-chip: rgba(255, 255, 255, 0.06);
+      --hero-chip-text: #cfdcec;
+      --hero-chip-active-bg: #6ee7b7;
+      --hero-chip-active-text: #05221a;
+      --hero-trend-bg: rgba(255, 255, 255, 0.04);
+      --hero-tip-bg: rgba(12, 24, 40, 0.96);
+      --hero-tip-text: #eaf2ff;
+      --hero-tip-muted: #9fb2c9;
+      --pos-text: #6ee7b7;
+      --pos-bg: rgba(16, 185, 129, 0.18);
+      --pos-line: rgba(52, 211, 153, 0.35);
+      --neg-text: #fda4af;
+      --neg-bg: rgba(244, 63, 94, 0.16);
+      --neg-line: rgba(251, 113, 133, 0.32);
+      --flat-text: #cbd5e1;
+      --flat-bg: rgba(255, 255, 255, 0.08);
+      --flat-line: rgba(255, 255, 255, 0.16);
+
+      /* --- Token sidebar (mode gelap) --- */
+      --sb-bg:
+        radial-gradient(560px 300px at 0% 0%, rgba(16, 185, 129, 0.16), transparent 62%),
+        linear-gradient(180deg, #0a1424 0%, #070d18 100%);
+      --sb-border: rgba(255, 255, 255, 0.06);
+      --sb-text: #aebdd1;
+      --sb-hover: rgba(255, 255, 255, 0.06);
+      --sb-active-text: #ffffff;
+      --sb-active-bg: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(16, 185, 129, 0.04));
+      --sb-active-ring: rgba(110, 231, 183, 0.20);
+      --sb-icon: #8ea1ba;
+      --sb-icon-active: #6ee7b7;
+      --sb-icon-bg: rgba(16, 185, 129, 0.14);
+      --sb-label: #7b8ba4;
+    }
+
+    /* ---------- Latar & tipografi dasar ---------- */
+    html, body { background-color: var(--bg-main) !important; }
+
+    body {
+      background-image:
+        radial-gradient(1000px 520px at 100% 0%, rgba(16, 185, 129, 0.07), transparent 60%),
+        radial-gradient(800px 460px at 0% 100%, rgba(45, 212, 191, 0.05), transparent 58%);
+      letter-spacing: -0.006em;
+    }
+
+    html.theme-dark body,
+    html.dark-mode body,
+    body.dark-mode { background-image: none; }
+
+    ::selection { background: rgba(16, 185, 129, 0.22); }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); background-clip: padding-box; }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      width: 248px;
+      background: var(--sb-bg);
+      border-right: 1px solid var(--sb-border);
+      padding: 20px 14px 22px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--sb-label);
+      padding: 0 12px 10px;
+    }
+
+    .nav-item {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--sb-text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      gap: 11px;
+    }
+
+    .nav-item:hover { background: var(--sb-hover); color: var(--sb-active-text); }
+
+    .nav-item.active {
+      background: var(--sb-active-bg);
+      color: var(--sb-active-text);
+      box-shadow: inset 0 0 0 1px var(--sb-active-ring);
+    }
+
+    .nav-item.active::before {
+      left: -14px;
+      width: 3px;
+      background: var(--sb-icon-active);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+    }
+
+    .nav-icon { font-size: 13px; color: var(--sb-icon); }
+    .nav-item.active .nav-icon {
+      color: var(--sb-icon-active);
+      background: var(--sb-icon-bg);
+    }
+
+    .sidebar-collapse-btn { background: #10b981; border-color: var(--bg-main); }
+
+    /* ---------- Header ---------- */
+    .app-header {
+      background-color: var(--header-bg) !important;
+      backdrop-filter: var(--header-blur) saturate(150%);
+      -webkit-backdrop-filter: var(--header-blur) saturate(150%);
+      border: 1px solid var(--border-color) !important;
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(11, 18, 32, 0.04), 0 20px 40px -34px rgba(11, 18, 32, 0.6);
+    }
+
+    .logo-left { border-radius: 10px; }
+
+    .live-badge {
+      background: rgba(16, 185, 129, 0.10);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.16);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+
+    .user-badge {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-color: var(--border-color);
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+    }
+
+    .btn-logout {
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 13px;
+    }
+
+    /* ---------- HERO: satu panel, warnanya ikut tema ---------- */
+    .hero {
+      position: relative;
+      margin-top: 0;
+      padding: 26px 26px 22px;
+      border-radius: var(--radius-lg);
+      background: var(--hero-bg);
+      border: 1px solid var(--hero-line);
+      color: var(--hero-text);
+      box-shadow: var(--hero-shadow);
+      overflow: hidden;
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .hero::before,
+    .hero::after { display: block; }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--hero-sheen);
+      pointer-events: none;
+    }
+
+    .hero > * { position: relative; z-index: 1; }
+
+    /* Preset periode rata atas dengan label omset, bukan rata bawah angka */
+    .hero-top { align-items: flex-start; }
+
+    .hero-eyebrow {
+      color: var(--hero-accent);
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      margin-bottom: 12px;
+    }
+
+    .hero-eyebrow::before { background: linear-gradient(90deg, var(--hero-accent), transparent); }
+
+    .hero-value {
+      color: var(--hero-text);
+      font-size: clamp(38px, 5vw, 58px);
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero-sub { color: var(--hero-muted); font-size: 12.5px; margin-top: 10px; }
+    .hero-sub b { color: var(--hero-accent); }
+
+    .hero-delta-badge.delta-up {
+      color: var(--pos-text);
+      background: var(--pos-bg);
+      border-color: var(--pos-line);
+    }
+    .hero-delta-badge.delta-down {
+      color: var(--neg-text);
+      background: var(--neg-bg);
+      border-color: var(--neg-line);
+    }
+    .hero-delta-badge.delta-flat {
+      color: var(--flat-text);
+      background: var(--flat-bg);
+      border-color: var(--flat-line);
+    }
+    .hero-delta-label { color: var(--hero-muted); }
+
+    /* Preset periode */
+    .hero-presets { gap: 8px; }
+
+    .chip {
+      background: var(--hero-chip);
+      border: 1px solid var(--hero-line-strong);
+      color: var(--hero-chip-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 15px;
+      box-shadow: none;
+    }
+
+    .chip:hover {
+      background: var(--pos-bg);
+      border-color: var(--pos-line);
+      color: var(--hero-accent);
+    }
+
+    .chip.chip-active {
+      background: var(--hero-chip-active-bg);
+      border-color: transparent;
+      color: var(--hero-chip-active-text);
+      font-weight: 800;
+      box-shadow: 0 12px 26px -16px rgba(16, 185, 129, 0.75);
+    }
+
+    /* Filter di dalam hero */
+    .hero-controls {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hero-line);
+      background: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      gap: 14px;
+    }
+
+    .hero-field label {
+      color: var(--hero-muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    .hero-field input,
+    .hero-field .cabang-modul {
+      background: var(--hero-field);
+      border: 1px solid var(--hero-line-strong);
+      color: var(--hero-text);
+      color-scheme: light;
+      border-radius: 11px;
+      font-size: 13px;
+      padding: 10px 12px;
+      box-shadow: none;
+    }
+
+    html.theme-dark .hero-field input,
+    html.theme-dark .hero-field .cabang-modul,
+    html.dark-mode .hero-field input,
+    html.dark-mode .hero-field .cabang-modul { color-scheme: dark; }
+
+    .hero-field .cabang-modul { padding: 10px 10px; }
+
+    .hero-field .cabang-modul option {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .hero-field input:focus,
+    .hero-field .cabang-modul:focus {
+      border-color: var(--hero-accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .hero-actions { gap: 10px; }
+
+    /* Tombol utama di hero: kontras teks selalu AA di kedua tema */
+    .hero-actions .btn-primary {
+      background: linear-gradient(135deg, #0f9d78 0%, #047857 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 28px -18px rgba(4, 120, 87, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .hero-actions .btn-primary:hover {
+      background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    }
+
+    html.theme-dark .hero-actions .btn-primary,
+    html.dark-mode .hero-actions .btn-primary {
+      background: #6ee7b7;
+      color: #05221a;
+      box-shadow: 0 14px 28px -16px rgba(110, 231, 183, 0.85);
+    }
+
+    html.theme-dark .hero-actions .btn-primary:hover,
+    html.dark-mode .hero-actions .btn-primary:hover { background: #a7f3d0; color: #04231b; }
+
+    .hero-actions .btn-secondary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .hero-actions .btn-secondary i { color: var(--primary); }
+
+    .hero-actions .btn-secondary:hover {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--primary);
+    }
+
+    html.theme-dark .hero-actions .btn-secondary,
+    html.dark-mode .hero-actions .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--hero-line-strong);
+      color: #dbe7f6;
+    }
+
+    html.theme-dark .hero-actions .btn-secondary i,
+    html.dark-mode .hero-actions .btn-secondary i { color: var(--hero-accent); }
+
+    html.theme-dark .hero-actions .btn-secondary:hover,
+    html.dark-mode .hero-actions .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+    }
+
+    /* Peringatan Credit/Debit di dalam hero */
+    .hero .cd-warn {
+      background: rgba(251, 191, 36, 0.10);
+      border-color: rgba(251, 191, 36, 0.30);
+    }
+    .hero .cd-warn-title { color: #b45309; }
+    .hero .cd-warn-text { color: #92400e; }
+    .hero .cd-warn-icon { color: #b45309; background: rgba(251, 191, 36, 0.18); }
+
+    html.theme-dark .hero .cd-warn-title,
+    html.dark-mode .hero .cd-warn-title { color: #fcd34d; }
+    html.theme-dark .hero .cd-warn-text,
+    html.dark-mode .hero .cd-warn-text { color: #f3e2b0; }
+    html.theme-dark .hero .cd-warn-icon,
+    html.dark-mode .hero .cd-warn-icon { color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
+
+    /* ---------- Metrik di hero ---------- */
+    .hero-stats { gap: 12px; margin-top: 22px; }
+
+    .hstat {
+      background: var(--hero-tile);
+      border: 1px solid var(--hero-line);
+      border-radius: 16px;
+      padding: 14px 16px 15px;
+      box-shadow: var(--hero-tile-shadow);
+      overflow: hidden;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .hstat:hover {
+      background: var(--hero-tile);
+      border-color: rgba(16, 185, 129, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px -26px rgba(11, 18, 32, 0.4);
+    }
+
+    html.theme-dark .hstat:hover,
+    html.dark-mode .hstat:hover {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: var(--hero-line-strong);
+      box-shadow: 0 22px 44px -32px rgba(0, 0, 0, 0.95);
+    }
+
+    .hstat::after {
+      content: '';
+      position: absolute;
+      top: -46px;
+      right: -46px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.10), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hstat-label {
+      color: var(--hero-muted);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .hstat-icon { width: 26px; height: 26px; border-radius: 8px; font-size: 11px; }
+    .hstat-icon--tx { color: #047857; background: rgba(16, 185, 129, 0.14); }
+    .hstat-icon--hpp { color: #be123c; background: rgba(244, 63, 94, 0.12); }
+    .hstat-icon--exp { color: #c2410c; background: rgba(249, 115, 22, 0.12); }
+    .hstat-icon--net { color: #b45309; background: rgba(251, 191, 36, 0.16); }
+    .hstat-icon--clean { color: #1d4ed8; background: rgba(96, 165, 250, 0.16); }
+
+    html.theme-dark .hstat-icon--tx,
+    html.dark-mode .hstat-icon--tx { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); }
+    html.theme-dark .hstat-icon--hpp,
+    html.dark-mode .hstat-icon--hpp { color: #fda4af; background: rgba(244, 63, 94, 0.18); }
+    html.theme-dark .hstat-icon--exp,
+    html.dark-mode .hstat-icon--exp { color: #fdba74; background: rgba(249, 115, 22, 0.18); }
+    html.theme-dark .hstat-icon--net,
+    html.dark-mode .hstat-icon--net { color: #fcd34d; background: rgba(251, 191, 36, 0.18); }
+    html.theme-dark .hstat-icon--clean,
+    html.dark-mode .hstat-icon--clean { color: #93c5fd; background: rgba(96, 165, 250, 0.18); }
+
+    .hstat-value {
+      color: var(--hero-text);
+      font-size: clamp(17px, 1.4vw, 22px);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin-top: 10px;
+    }
+
+    .hstat-sub { color: var(--hero-muted); font-size: 11px; margin-top: 4px; }
+
+    .hstat-delta.delta-up { color: var(--pos-text); background: var(--pos-bg); border-color: var(--pos-line); }
+    .hstat-delta.delta-down { color: var(--neg-text); background: var(--neg-bg); border-color: var(--neg-line); }
+    .hstat-delta.delta-flat { color: var(--flat-text); background: var(--flat-bg); border-color: var(--flat-line); }
+
+    /* ---------- Tren di dalam hero ---------- */
+    .hero-trend {
+      margin-top: 16px;
+      background: var(--hero-trend-bg);
+      border: 1px solid var(--hero-line);
+      border-radius: 18px;
+      padding: 14px 16px 10px;
+      box-shadow: none;
+    }
+
+    .hero-trend-title { color: var(--hero-text); font-size: 10.5px; letter-spacing: 0.12em; }
+    .hero-trend-title i { color: var(--hero-accent); }
+
+    .hero-trend-toggle {
+      background: var(--hero-tile);
+      border-color: var(--hero-line);
+    }
+
+    .tchip { color: var(--hero-muted); font-size: 11px; }
+    .tchip:hover { color: var(--hero-text); }
+
+    .tchip-active {
+      background: var(--pos-bg);
+      color: var(--hero-accent);
+      box-shadow: inset 0 0 0 1px var(--pos-line);
+    }
+
+    .hero-trend-legend { color: var(--hero-muted); font-size: 11.5px; }
+    .hero-trend-legend b { color: var(--hero-text); font-weight: 800; }
+
+    .trend-x { color: var(--hero-muted); }
+    .hero .trend-empty { color: var(--hero-muted); border: 0; background: transparent; }
+
+    .trend-dot { border-color: var(--bg-surface); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18); }
+
+    .trend-tip {
+      background: var(--hero-tip-bg);
+      color: var(--hero-tip-text);
+      border-color: var(--hero-line);
+      box-shadow: 0 20px 40px -22px rgba(11, 18, 32, 0.5);
+    }
+
+    .trend-tip small { color: var(--hero-tip-muted); }
+
+    /* ---------- Judul seksi ---------- */
+    .section-title {
+      margin-top: 30px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      gap: 10px;
+    }
+
+    .section-title i {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      font-size: 12px;
+      background: rgba(16, 185, 129, 0.10);
+      color: #059669;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.14);
+    }
+
+    html.theme-dark .section-title i {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      margin-left: 8px;
+      background: linear-gradient(90deg, var(--border-color), transparent);
+    }
+
+    /* ---------- Insight otomatis ---------- */
+    .ins-grid { gap: 12px; margin-top: 14px; }
+
+    .ins-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px 17px;
+      box-shadow: var(--shadow-sm);
+      gap: 14px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ins-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .ins-icon { width: 34px; height: 34px; border-radius: 10px; font-size: 13px; }
+    .ins-title { font-size: 10px; letter-spacing: 0.1em; color: var(--text-secondary); }
+    .ins-value { font-size: 15px; letter-spacing: -0.015em; margin-top: 5px; }
+    .ins-desc { font-size: 11.5px; line-height: 1.5; margin-top: 4px; }
+
+    /* ---------- Produk terlaris ---------- */
+    .rank-list { gap: 9px; margin-top: 14px; }
+
+    .rank-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 13px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rank-item:hover {
+      transform: translateX(3px);
+      border-color: rgba(16, 185, 129, 0.32);
+      box-shadow: var(--shadow);
+    }
+
+    .rank-num { width: 32px; height: 32px; border-radius: 10px; font-size: 12.5px; }
+
+    .rank-name { font-size: 13px; letter-spacing: -0.01em; }
+    .rank-bar { height: 6px; margin-top: 8px; }
+    .rank-bar-fill { background: linear-gradient(90deg, #059669, #34d399); }
+    .rank-qty { font-size: 11.5px; }
+    .rank-omset { font-size: 14px; }
+
+    /* ---------- Kartu, filter, tabel modul lain ---------- */
+    .card,
+    .filter-row,
+    .filter-panel,
+    .chart-box,
+    .table-responsive {
+      border-radius: 18px;
+      border-color: var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-row { padding: 16px 18px; gap: 12px; }
+
+    th {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      padding: 12px 12px;
+    }
+
+    td { font-size: 12.5px; padding: 12px 12px; font-variant-numeric: tabular-nums; }
+
+    tr:hover td { background-color: rgba(16, 185, 129, 0.035); }
+
+    html.theme-dark tr:hover td { background-color: rgba(148, 163, 184, 0.06); }
+
+    /* ---------- Tombol di luar hero ---------- */
+    .btn-primary {
+      background: linear-gradient(135deg, #0f9d78 0%, #047857 100%);
+      box-shadow: 0 12px 24px -14px rgba(4, 120, 87, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+      box-shadow: 0 16px 30px -14px rgba(4, 120, 87, 1);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--primary);
+    }
+
+    /* ---------- Empty state seragam ---------- */
+    .ins-empty,
+    .rank-empty {
+      border: 1px dashed var(--border-color);
+      border-radius: 16px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    /* ---------- Mobile ---------- */
+    @media (max-width: 768px) {
+      .app-header { border-radius: 0 0 18px 18px; }
+
+      .hero {
+        padding: 20px 16px 16px;
+        border-radius: 22px;
+        margin-top: 4px;
+      }
+
+      .hero-value { font-size: clamp(27px, 9vw, 44px); white-space: nowrap; }
+
+      .hero-controls {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--hero-line);
+      }
+
+      .hero-stats { margin-top: 18px; }
+
+      .hero-trend { padding: 12px 12px 8px; border-radius: 16px; }
+
+      .section-title { margin-top: 26px; }
+    }
+
+    @media (max-width: 400px) {
+      .hero { padding: 18px 13px 14px; }
+      .hero-field input,
+      .hero-field .cabang-modul { font-size: 12.5px; }
+    }
+
+    /* ============================================================
+       LOGIN & MODAL v15 - disamakan dengan bahasa desain dashboard
+       (kartu radius besar, hairline, aksen emerald, ikut tema)
+       ============================================================ */
+
+    .login-wrapper {
+      background:
+        radial-gradient(900px 520px at 86% -12%, rgba(16, 185, 129, 0.12), transparent 62%),
+        radial-gradient(700px 420px at 0% 112%, rgba(45, 212, 191, 0.08), transparent 58%),
+        var(--bg-main);
+    }
+
+    .login-card {
+      max-width: 400px;
+      padding: 34px 30px 30px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, var(--bg-surface) 0%, var(--bg) 100%);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), 0 40px 80px -52px rgba(15, 23, 42, 0.4);
+    }
+
+    .login-card::before {
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, transparent 68%);
+    }
+
+    .login-card .logo-login {
+      height: 54px;
+      width: auto;
+      border-radius: 12px;
+      margin-bottom: 6px;
+    }
+
+    .login-card .login-title {
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .login-card .login-sub {
+      font-size: 12.5px;
+      margin-bottom: 26px;
+      color: var(--text-secondary);
+    }
+
+    .login-card .input-group input {
+      height: 48px;
+      border-radius: 12px;
+      font-size: 14px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .login-card .input-group input:focus {
+      background: var(--bg-surface);
+      border-color: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+      outline: none;
+    }
+
+    .login-card .input-group:focus-within .input-icon { color: var(--primary); }
+
+    .login-card #btnLogin {
+      height: 48px;
+      border-radius: 12px;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .login-card .btn-toggle-pass { color: var(--slate-600); }
+    .login-card .login-hint {
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(148, 163, 184, 0.10);
+    }
+
+    .login-back {
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    /* Mode gelap: kartu login tetap identitas ink premium */
+    html.theme-dark .login-card,
+    html.dark-mode .login-card {
+      background: linear-gradient(160deg, #0a101c 0%, #0e1b33 100%);
+      border: 1px solid var(--ink-border);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      color: var(--ink-text);
+    }
+
+    /* ---------- Modal ---------- */
+    .modal { background: rgba(6, 13, 26, 0.55); }
+
+    .modal-content {
+      border-radius: 22px;
+      padding: 18px 20px 20px;
+      box-shadow: 0 1px 2px rgba(11, 18, 32, 0.05), 0 40px 90px -46px rgba(11, 18, 32, 0.55);
+    }
+
+    .modal-header {
+      top: -18px;
+      padding: 2px 0 14px;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 16px !important;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .modal-content input,
+    .modal-content select,
+    .modal-content textarea {
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    /* Form di dalam modal tidak perlu bingkai ganda */
+    .modal-content .filter-row {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      gap: 12px;
+      margin-top: 0;
+    }
+
+    .modal-content .card {
+      border-radius: 14px;
+      box-shadow: none;
+    }
+
+    .modal-content .table-responsive { border-radius: 14px; }
+
+    html.theme-dark .modal-content,
+    html.dark-mode .modal-content {
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 46px 96px -46px #000;
+    }
   </style>
 
   <!-- CSP handling for iframe -->
@@ -6062,7 +6980,9 @@
         var dayName = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
         var parts = best.split('-');
         var dow = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay();
-        cards.push(insCard('fa-calendar-star', 'ins-blue', 'Hari Paling Ramai',
+        /* fa-calendar-star hanya tersedia di Font Awesome Pro; versi gratis
+           memakai fa-calendar-day agar ikon tidak tampil sebagai kotak kosong. */
+        cards.push(insCard('fa-calendar-day', 'ins-blue', 'Hari Paling Ramai',
           dayName[dow] + ', ' + shortDateLabel(best),
           formatIDR(byDate[best]) + ' dari ' + Number(dateQty[best] || 0).toLocaleString('id-ID') + ' item terjual'));
       }

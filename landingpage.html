@@ -473,6 +473,138 @@ footer p{font-size:10px}
   html.theme-dark .bridge-note,
   body.dark-mode .bridge-note { background: rgba(16, 185, 129, 0.1); color: #94a3b8; }
 </style>
+<style>
+/* ============ PENYELARASAN VISUAL v15 (senada dashboard) ============
+   Geometri, garis, bayangan, dan aksen disamakan dengan dashboard baru.
+   Warna tetap mengikuti tema: aturan gelap lama (html.theme-dark ...)
+   punya spesifisitas lebih tinggi sehingga tetap menang. */
+
+:root{
+  --soft:#f2f4f8;
+  --border:#e4e8ef;
+  --text:#4b5a6e;
+  --muted:#66738a;
+  --dark:#0b1220;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(11,18,32,.04), 0 18px 40px -30px rgba(11,18,32,.45);
+  --shadow-lg:0 2px 6px rgba(11,18,32,.05), 0 40px 80px -52px rgba(11,18,32,.55);
+}
+
+html.theme-dark,
+body.dark-mode{
+  --soft:#060a13;
+  --border:rgba(148,163,184,.14);
+  --text:#c7d3e2;
+  --muted:#93a2b8;
+  --dark:#e9eff8;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 18px 40px -30px rgba(0,0,0,.9);
+  --shadow-lg:0 2px 6px rgba(0,0,0,.5), 0 40px 80px -52px #000;
+}
+
+/* Navbar: kaca tipis + hairline */
+.navbar{
+  background:rgba(255,255,255,.78);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  border-bottom:1px solid var(--border);
+}
+html.theme-dark .navbar,
+body.dark-mode .navbar{
+  background:rgba(6,10,19,.78);
+  border-bottom-color:var(--border);
+}
+
+/* Tombol */
+.btn{border-radius:12px;font-weight:700}
+.btn-primary{
+  background:linear-gradient(135deg,#0f9d78 0%,#047857 100%);
+  box-shadow:0 14px 28px -18px rgba(4,120,87,.9), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.btn-primary:hover{
+  background:linear-gradient(135deg,#047857 0%,#065f46 100%);
+  box-shadow:0 18px 32px -18px rgba(4,120,87,1);
+}
+.btn-outline{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:var(--text);
+}
+.btn-outline:hover{
+  background:rgba(16,185,129,.08);
+  border-color:rgba(16,185,129,.35);
+  color:var(--primary);
+}
+html.theme-dark .btn-outline,
+body.dark-mode .btn-outline{
+  background:#0c1523;
+  border-color:var(--border);
+  color:#c7d3e2;
+}
+html.theme-dark .btn-outline:hover,
+body.dark-mode .btn-outline:hover{
+  background:rgba(16,185,129,.12);
+  border-color:rgba(16,185,129,.35);
+  color:#6ee7b7;
+}
+
+/* Hero: aura emerald lembut, bukan gradien putih datar */
+.hero{
+  padding:76px 0 62px;
+  background:
+    radial-gradient(900px 480px at 88% -16%,rgba(16,185,129,.12),transparent 60%),
+    radial-gradient(640px 360px at 4% 108%,rgba(45,212,191,.08),transparent 58%),
+    linear-gradient(180deg,#ffffff 0%,#f6faf9 100%);
+}
+.eyebrow{
+  background:rgba(16,185,129,.10);
+  border:1px solid rgba(16,185,129,.18);
+  border-radius:999px;
+  padding:7px 13px;
+  font-size:10px;
+  letter-spacing:.16em;
+}
+.hero h1{letter-spacing:-2px}
+.hero-copy{font-size:14.5px}
+
+/* Mockup dashboard: kartu radius besar dengan bayangan lembut */
+.dashboard-mockup{border-radius:20px;box-shadow:var(--shadow-lg)}
+.mock-filter,.mock-kpi,.mock-panel,.mock-user{border-radius:12px}
+.mock-btn{border-radius:8px}
+
+/* Seksi & kartu */
+.section-head h2{font-size:32px;letter-spacing:-1.2px}
+.feature{
+  border-radius:18px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.feature:hover{box-shadow:var(--shadow-lg)}
+.feature-icon{border-radius:12px}
+.stats-section{background:var(--white);border-color:var(--border)}
+.product-card{
+  border-radius:18px;
+  border:1px solid var(--border);
+  background:var(--white);
+  box-shadow:var(--shadow);
+}
+.product-photo{border-radius:14px;border-color:var(--border)}
+
+/* CTA & footer */
+.cta{border-radius:24px;box-shadow:var(--shadow-lg)}
+footer{border-top:1px solid rgba(148,163,184,.14)}
+
+@media (max-width:980px){
+  .hero{padding:56px 0 44px}
+  .section-head h2{font-size:28px}
+}
+@media (max-width:640px){
+  .hero{padding:44px 0 36px}
+  .hero h1{letter-spacing:-1.4px}
+  .section{padding:60px 0}
+}
+</style>
+
 </head>
 
 <body>
