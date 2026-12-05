@@ -2846,6 +2846,55 @@
         white-space: nowrap;
       }
       .header-info .btn-logout { margin-left: auto; }
+
+      /* Header mobile v16: dipadatkan dari 211px jadi 134px.
+         Baris tetap tiga (brand, username, tombol) karena username memang
+         harus dapat satu baris penuh, tapi tinggi tiap baris dikecilkan:
+         pemisah atas dihapus, badge 30px, tombol tema/Keluar 30px. */
+      .app-header {
+        gap: 5px;
+        margin: 0 0 10px 0 !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10) !important;
+      }
+      .brand-wrapper { row-gap: 5px; }
+      .brand-wrapper .live-badge {
+        padding: 3px 9px;
+        font-size: 10.5px;
+      }
+      .header-info {
+        border-top: 0;
+        padding-top: 0;
+        gap: 5px;
+        row-gap: 5px;
+        align-items: center;
+      }
+      .header-info > .user-badge {
+        padding: 3px 10px;
+        font-size: 12px;
+      }
+      .header-info > .user-badge i { font-size: 12px; }
+      .header-info .theme-toggle {
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
+      }
+      .header-info .btn-logout {
+        height: 30px;
+        padding: 0 10px;
+        font-size: 11px;
+        border-radius: 9px;
+      }
+
+      /* Sticky header butuh induk yang ikut memanjang. .main-panel adalah
+         flex-item setinggi layar, sehingga header berhenti menempel setelah
+         satu layar; dengan align-self flex-start tingginya mengikuti isi. */
+      .main-panel {
+        align-self: flex-start;
+        height: auto;
+        min-height: 100%;
+        width: 100%;
+      }
+
       .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .card { padding: 16px; }
       .filter-row { padding: 14px; }
