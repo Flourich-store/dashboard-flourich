@@ -4648,8 +4648,14 @@
     .modal-content {
       border-radius: 22px;
       padding: 18px 20px 20px;
+      /* Di desktop dialog tidak boleh melebar selebar layar: field jadi
+         selebar 650px dan tombol tutup terpisah jauh dari judulnya. */
+      max-width: 760px;
       box-shadow: 0 1px 2px rgba(11, 18, 32, 0.05), 0 40px 90px -46px rgba(11, 18, 32, 0.55);
     }
+
+    /* Kelola Produk memuat tabel, butuh ruang lebih lega */
+    #modalProduk .modal-content { max-width: 940px; }
 
     .modal-header {
       top: -18px;
@@ -4697,9 +4703,52 @@
 
     .modal-content .table-responsive { border-radius: 14px; }
 
+    /* Desktop: tombol aksi modal rata kanan, bukan selebar dialog.
+       Markup memakai style inline grid 1 kolom, jadi perlu !important. */
+    @media (min-width: 769px) {
+      .modal-content .btn-bar {
+        display: flex !important;
+        grid-template-columns: none !important;
+        justify-content: flex-end;
+        width: auto;
+        margin-left: auto;
+        gap: 10px;
+      }
+
+      .modal-content .btn-bar .btn {
+        flex: 0 0 auto;
+        min-width: 170px;
+      }
+    }
+
+    /* Mode gelap: dialog sedikit lebih terang dari field agar batas input jelas */
     html.theme-dark .modal-content,
     html.dark-mode .modal-content {
+      background: #101b2e;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 46px 96px -46px #000;
+    }
+
+    /* Mode terang: field diberi isian abu muda agar batasnya terbaca,
+       fokus kembali putih (senada form login). */
+    html:not(.theme-dark):not(.dark-mode) .modal-content input,
+    html:not(.theme-dark):not(.dark-mode) .modal-content select,
+    html:not(.theme-dark):not(.dark-mode) .modal-content textarea {
+      background-color: var(--bg-main);
+    }
+
+    html:not(.theme-dark):not(.dark-mode) .modal-content input:focus,
+    html:not(.theme-dark):not(.dark-mode) .modal-content select:focus,
+    html:not(.theme-dark):not(.dark-mode) .modal-content textarea:focus {
+      background-color: var(--bg-surface);
+    }
+
+    html.theme-dark .modal-content input,
+    html.theme-dark .modal-content select,
+    html.theme-dark .modal-content textarea,
+    html.dark-mode .modal-content input,
+    html.dark-mode .modal-content select,
+    html.dark-mode .modal-content textarea {
+      background-color: #0a1424;
     }
   </style>
 
