@@ -27,7 +27,6 @@
       --coral: #f43f5e;
       --dark: #0f172a;
       --text: #0f172a;
-      --slate-700: #334155;
       --slate-600: #475569;
       --slate-400: #94a3b8;
       --text-subtle: #64748b; /* teks sekunder di latar terang (AA 4.76:1) */
@@ -43,7 +42,6 @@
       --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.08);
       /* Identitas "ink": permukaan gelap navy utk sidebar & hero (semua tema) */
       --ink: #0c1222;
-      --ink-2: #101c38;
       --ink-border: rgba(148, 163, 184, 0.14);
       --ink-text: #e6edf7;
       --ink-muted: #8fa1bb;
@@ -86,7 +84,6 @@
       --coral: #fb7185;
       --dark: #0f172a;
       --text: #e2e8f0;
-      --slate-700: #cbd5e1;
       --slate-600: #94a3b8;
       --slate-400: #64748b;
       --text-subtle: #94a3b8; /* teks sekunder di latar gelap (AA 6.78:1) */
@@ -100,7 +97,6 @@
       --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 14px 34px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 18px 50px rgba(0, 0, 0, 0.5);
       --ink: #0a101c;
-      --ink-2: #0e1b33;
       --ink-border: rgba(148, 163, 184, 0.16);
       color-scheme: dark;
 
@@ -5291,27 +5287,6 @@
     var trendRows = [];    // data transaksi laporan terakhir (untuk sparkline hero)
     var trendMode = 'all'; // 'all' | 'cash' | 'qris'
 
-    // ============================================================
-    // LOADING STATE
-    // ============================================================
-    function showLoading(msg) {
-      var overlay = document.getElementById('loadingOverlay');
-      var text = document.getElementById('loadingText');
-      if (text) text.textContent = msg || 'Memuat...';
-      if (overlay) {
-        overlay.classList.add('show');
-        overlay.setAttribute('aria-hidden', 'false');
-      }
-    }
-
-    function hideLoading() {
-      var overlay = document.getElementById('loadingOverlay');
-      if (overlay) {
-        overlay.classList.remove('show');
-        overlay.setAttribute('aria-hidden', 'true');
-      }
-    }
-
     function setButtonsDisabled(disabled, selector) {
       var btns = document.querySelectorAll(selector || '.btn-primary, .btn-secondary');
       for (var i = 0; i < btns.length; i++) {
@@ -6151,52 +6126,6 @@
       [method](...args);
     }
 
-    function safeGoogleRunPublic(method, args, success, onComplete) {
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        showToast('Google Apps Script tidak tersedia.', 'error');
-        if (onComplete) onComplete();
-        return;
-      }
-
-      var reqKey = 'pub:' + method + ':' + JSON.stringify(args || []);
-      if (pendingRequests[reqKey]) {
-        if (onComplete) onComplete();
-        return;
-      }
-      pendingRequests[reqKey] = true;
-
-      var finished = false;
-      function finish() {
-        if (finished) return;
-        finished = true;
-        delete pendingRequests[reqKey];
-        if (onComplete) onComplete();
-      }
-
-      var timeoutId = setTimeout(function () {
-        finish();
-        showToast('Request timeout. Periksa Execution Logs di Apps Script editor.', 'error');
-      }, 30000);
-
-      google.script.run
-        .withSuccessHandler(function (res) {
-          clearTimeout(timeoutId);
-          finish();
-          if (!res) {
-            showToast('Respons kosong dari server', 'error');
-            return;
-          }
-          success(res);
-        })
-        .withFailureHandler(function (e) {
-          clearTimeout(timeoutId);
-          finish();
-          var errMsg = e && e.message ? e.message : 'Terjadi kesalahan sistem';
-          showToast('Error: ' + errMsg, 'error');
-        })
-      [method](...args);
-    }
-
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
@@ -6259,13 +6188,6 @@
     // ============================================================
     // FILTER TANGGAL - REPORT
     // ============================================================
-    function setTodayRange(autoLoad) {
-      var today = getTodayISO();
-      document.getElementById('startDate').value = today;
-      document.getElementById('endDate').value = today;
-      if (autoLoad !== false) loadReport();
-    }
-
     // Preset periode cepat di hero (Hari ini / 7 hari / 30 hari / Bulan ini).
     // Mengisi kedua input tanggal lalu langsung memuat laporan.
     function applyPreset(preset) {
@@ -7842,10 +7764,6 @@
       }
     }
 
-    function loadPengeluaranCRUD() {
-      loadCreditDebit();
-    }
-
     function resetCreditDebit() {
       document.getElementById("cdStartDate").value = "";
       document.getElementById("cdEndDate").value = "";
@@ -8528,47 +8446,6 @@
           showToast('Sesi Anda telah berakhir. Silakan login kembali.', 'error');
         }
       }, duration);
-    }
-
-    // Kondisi kosong: dipakai saat dashboard baru dibuka dan setelah Reset —
-    // menunggu user memilih periode lalu klik "Tampilkan".
-    function showEmptyPeriodState() {
-      cachedPenjualan = [];
-      document.getElementById('kpiTx').textContent = '0';
-      var kpiQtyEl = document.getElementById('kpiQty');
-      if (kpiQtyEl) kpiQtyEl.textContent = '0';
-      document.getElementById('kpiGross').textContent = 'Rp 0';
-      var kpiHppEl = document.getElementById('kpiHpp');
-      if (kpiHppEl) kpiHppEl.textContent = 'Rp 0';
-      var kpiExpEl = document.getElementById('kpiExpense');
-      if (kpiExpEl) kpiExpEl.textContent = 'Rp 0';
-      document.getElementById('kpiNet').textContent = 'Rp 0';
-      document.getElementById('netTotalValue').textContent = 'Rp 0';
-      document.getElementById('chartTotalOmset').textContent = '';
-      var hint = document.getElementById('heroPeriodHint');
-      if (hint) hint.innerHTML = 'Pilih periode, lalu tekan <b>Tampilkan</b>';
-      var heroDelta = document.getElementById('heroDelta');
-      if (heroDelta) heroDelta.hidden = true;
-      var netDelta = document.getElementById('netDelta');
-      if (netDelta) netDelta.hidden = true;
-      var insightGrid = document.getElementById('insightGrid');
-      if (insightGrid) insightGrid.innerHTML = '<div class="ins-empty">Pilih periode dan klik "Tampilkan"</div>';
-      resetPeringatanKpiCd();
-      var chips = document.querySelectorAll('#heroPresets .chip');
-      for (var ci = 0; ci < chips.length; ci++) chips[ci].classList.remove('chip-active');
-      isiTbody('tabelData', '<tr><td colspan="6" class="empty-text">Pilih periode dan klik "Tampilkan"</td></tr>');
-      document.getElementById('topProductsBody').innerHTML = '<div class="rank-empty">Pilih periode dan klik "Tampilkan"</div>';
-      document.getElementById('chartKategori').innerHTML = '<div class="empty-text" style="padding:60px;text-align:center;">Pilih periode dan klik "Tampilkan"</div>';
-      trendRows = [];
-      trendMode = 'all';
-      var tChips = document.querySelectorAll('#trendToggle .tchip');
-      for (var ti = 0; ti < tChips.length; ti++) tChips[ti].classList.toggle('tchip-active', tChips[ti].getAttribute('data-mode') === 'all');
-      var trendBox = document.getElementById('heroTrendChart');
-      if (trendBox) trendBox.innerHTML = '<div class="trend-empty">Pilih periode dan klik "Tampilkan"</div>';
-      var trendPeak = document.getElementById('trendPeak');
-      if (trendPeak) trendPeak.textContent = '-';
-      var trendAvg = document.getElementById('trendAvg');
-      if (trendAvg) trendAvg.textContent = '-';
     }
 
     function resetFilters() {
