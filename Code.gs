@@ -2226,7 +2226,7 @@ var CD_NOMINAL_HEADERS = ['nominal', 'jumlah', 'nilai'];
 // sini ("Campuran", "Pengembalian uang modal", "operasional") TETAP
 // dikenali _peranBarisCd untuk baris yang sudah ada di sheet.
 var CD_JENIS_VALID = {
-  CREDIT: ['Bahan Baku', 'Kemasan', 'Biaya Operasional', 'Gaji Karyawan', 'Non Operasional', 'Uang Modal'],
+  CREDIT: ['Bahan Baku', 'Kemasan', 'Biaya Operasional', 'Gaji Karyawan', 'Non Operasional', 'Uang Modal', 'Prive'],
   DEBIT: ['Pendapatan Lain']
 };
 
@@ -2316,18 +2316,25 @@ function _sinkronValidasiJenisCd(ss) {
   }
   var sama = !!sudah && String(sudah.daftar.join('|')) === String(diinginkan.join('|'));
   var hasilPasang = null;
-  if (!sama) hasilPasang = pasangValidasiJenisCd();
+  // Saat kolom ada di dalam Tabel, penulisan lewat SpreadsheetApp ditolak
+  // Google; jalurnya Sheets API di bawah. Jangan dicoba supaya tidak error.
+  if (!sama && !kolomDiTabel) {
+    try { hasilPasang = pasangValidasiJenisCd(); }
+    catch (ePasang) { hasilPasang = { status: 'error', message: String(ePasang && ePasang.message ? ePasang.message : ePasang) }; }
+  }
 
   // Bukti dibaca dari baris kosong pertama sesudah data: baris itu di luar
   // Tabel, jadi selalu bisa diperiksa.
-  var barisBukti = Math.max(2, sheet.getLastRow() + 1);
+  var barisBukti = 2;
+  try { barisBukti = Math.max(2, sheet.getLastRow() + 1); } catch (eBaris) { barisBukti = 2; }
   var sesudah = null;
   try { sesudah = _bacaValidasiJenisCd(sheet, idx, barisBukti); } catch (eBukti) { sesudah = null; }
   var cocok = !!sesudah && String(sesudah.daftar.join('|')) === String(diinginkan.join('|'));
 
-  // Baris data di dalam Tabel: satu-satunya jalan adalah Sheets API.
+  // Kalau aturan di sel tidak bisa dibaca / belum cocok, coba jalur Sheets
+  // API. Ini juga satu-satunya jalan untuk kolom di dalam Tabel (kolomDiTabel).
   var hasilTabel = null;
-  if (kolomDiTabel) {
+  if (!cocok) {
     try { hasilTabel = pasangDropdownTabelJenis(); }
     catch (eTabel) { hasilTabel = { status: 'error', message: String(eTabel && eTabel.message ? eTabel.message : eTabel) }; }
     if (hasilTabel && hasilTabel.status === 'success') cocok = true;
@@ -2633,7 +2640,9 @@ function _peranBarisCd(jenis, tipe) {
   if (t === 'CREDIT' && (j === 'BAHAN_BAKU' || j === 'KEMASAN')) return 'INVENTORI';
   // Uang Modal / Pengembalian uang modal = dana kembali ke pemilik
   // (drawings), bukan beban usaha. Lengkapnya lihat komentar RUMUS KPI.
-  if (t === 'CREDIT' && (j === 'UANG_MODAL' || j === 'PENGEMBALIAN_UANG_MODAL' || j === 'PENGEMBALIAN_MODAL')) return 'PENDANAAN_MODAL';
+  // Prive = ambilan pemilik, sifatnya sama dengan Uang Modal: dana pemilik,
+  // bukan biaya usaha, jadi tidak mengurangi Laba Bersih.
+  if (t === 'CREDIT' && (j === 'UANG_MODAL' || j === 'PENGEMBALIAN_UANG_MODAL' || j === 'PENGEMBALIAN_MODAL' || j === 'PRIVE')) return 'PENDANAAN_MODAL';
   if (t === 'CREDIT' && j === 'CAMPURAN') return 'CAMPURAN';
   return 'TIDAK_DIKENAL';
 }

@@ -268,6 +268,8 @@ const MATRIX = [
   ['DEBIT', 'NON_OPERASIONAL', 'TIDAK_DIKENAL', 'hanya DEBIT+PENDAPATAN_LAIN yang jadi pendapatan lain'],
   ['CREDIT', 'PENDAPATAN_LAIN', 'TIDAK_DIKENAL', 'CREDIT bukan pendapatan lain'],
   ['CREDIT', 'Uang Modal', 'PENDANAAN_MODAL', 'pengembalian modal pemilik, bukan beban usaha'],
+  ['CREDIT', 'Prive', 'PENDANAAN_MODAL', 'ambilan pemilik, bukan beban usaha'],
+  ['CREDIT', 'prive', 'PENDANAAN_MODAL', 'variasi huruf kecil'],
   ['CREDIT', 'uang modal', 'PENDANAAN_MODAL', 'variasi huruf kecil'],
   ['CREDIT', 'Pengembalian uang modal', 'PENDANAAN_MODAL', 'varian label "pengembalian"'],
   ['CREDIT', 'UANG_MODAL', 'PENDANAAN_MODAL', 'sudah underscore'],

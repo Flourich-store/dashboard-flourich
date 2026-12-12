@@ -125,7 +125,7 @@ function muatCode(sheet) {
 const HEADER = ['Tanggal', 'Tipe', 'Kategori', 'Deskripsi', 'Metode Pembayaran', 'Nominal', 'Jenis'];
 const DATA = { tanggal: '2024-03-05', kategori: 'Karangan', deskripsi: 'Transaksi karangan', metodePembayaran: 'Cash', nominal: 137001 };
 
-const DAFTAR_CREDIT = ['Bahan Baku', 'Kemasan', 'Biaya Operasional', 'Gaji Karyawan', 'Non Operasional', 'Uang Modal'];
+const DAFTAR_CREDIT = ['Bahan Baku', 'Kemasan', 'Biaya Operasional', 'Gaji Karyawan', 'Non Operasional', 'Uang Modal', 'Prive'];
 const DAFTAR_DEBIT = ['Pendapatan Lain'];
 
 function siapkan(header, isi) {
@@ -152,7 +152,7 @@ uji('CD_JENIS_VALID tersedia sebagai konstanta tunggal', () => {
   if (typeof CD !== 'object' || Array.isArray(CD)) throw new Error('harus objek per tipe, dapat ' + (Array.isArray(CD) ? 'array' : typeof CD));
 });
 
-uji('daftar CREDIT persis 6 label yang disepakati', () => {
+uji('daftar CREDIT persis 7 label yang disepakati', () => {
   eq(JSON.stringify(CD.CREDIT), JSON.stringify(DAFTAR_CREDIT), 'CREDIT');
 });
 
@@ -195,6 +195,12 @@ uji('CREDIT + Gaji Karyawan dihitung sebagai Biaya Operasional (beban usaha)', (
   eq(satu.ctx._peranBarisCd('Gaji Karyawan', 'CREDIT'), 'BIAYA_OPERASIONAL', 'bucket');
   eq(satu.ctx._peranBarisCd('gaji karyawan', 'CREDIT'), 'BIAYA_OPERASIONAL', 'variasi huruf kecil');
   eq(satu.ctx._peranBarisCd('Gaji Karyawan', 'DEBIT'), 'TIDAK_DIKENAL', 'DEBIT + gaji tidak boleh jadi beban');
+});
+
+uji('CREDIT + Prive tetap dana pemilik (tidak mengurangi Laba Bersih)', () => {
+  eq(satu.ctx._peranBarisCd('Prive', 'CREDIT'), 'PENDANAAN_MODAL', 'bucket');
+  eq(satu.ctx._peranBarisCd('prive', 'CREDIT'), 'PENDANAAN_MODAL', 'variasi huruf kecil');
+  eq(satu.ctx._peranBarisCd('Prive', 'DEBIT'), 'TIDAK_DIKENAL', 'DEBIT + prive tidak boleh');
 });
 
 uji('Jenis kosong tetap TIDAK_DIKENAL (memicu panel peringatan)', () => {
