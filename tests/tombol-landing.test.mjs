@@ -16,6 +16,7 @@
 //   node tests/tombol-landing.test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const diSini = path.dirname(fileURLToPath(import.meta.url));
@@ -74,6 +75,43 @@ uji('goToLogin mengirim flourich-dashboard saat di dalam iframe', () => {
 uji('index.html menerima flourich-dashboard dari landing dan pindah tampilan', () => {
   benar(/flourich-dashboard/.test(INDEX), 'index.html tidak menangani pesan flourich-dashboard');
   benar(/switchView\(\s*['"]dashboard['"]\s*\)/.test(INDEX), 'harus memanggil switchView(dashboard)');
+});
+
+uji('tombol hamburger membuka dan menutup menu landing dengan status aksesibel', () => {
+  const tombol = LANDING.match(/<button[^>]+id=["']landingMenuBtn["'][^>]*>/i);
+  benar(tombol, 'button#landingMenuBtn tidak ditemukan');
+  benar(/aria-controls=["']landingNav["']/.test(tombol[0]), 'tombol tidak terhubung ke navigasi landing');
+
+  const navbar = {
+    terbuka: false,
+    classList: {
+      toggle(nama) { this._navbar.terbuka = !this._navbar.terbuka; return this._navbar.terbuka; },
+      _navbar: null,
+    },
+  };
+  navbar.classList._navbar = navbar;
+  const ikon = { className: 'fa-solid fa-bars' };
+  const button = {
+    attributes: {},
+    setAttribute(nama, nilai) { this.attributes[nama] = nilai; },
+    querySelector() { return ikon; },
+  };
+  const sandbox = {
+    document: {
+      querySelector() { return navbar; },
+      getElementById() { return button; },
+    },
+  };
+  const fungsi = potongFungsi(LANDING, 'function toggleMenu');
+  vm.runInNewContext(fungsi + '\nthis.toggleMenu = toggleMenu;', sandbox);
+
+  sandbox.toggleMenu();
+  benar(navbar.terbuka, 'menu tidak terbuka');
+  benar(button.attributes['aria-expanded'] === 'true', 'aria-expanded tidak ikut terbuka');
+  benar(ikon.className === 'fa-solid fa-xmark', 'ikon tutup tidak ditampilkan');
+  sandbox.toggleMenu();
+  benar(!navbar.terbuka, 'menu tidak tertutup');
+  benar(button.attributes['aria-expanded'] === 'false', 'aria-expanded tidak ikut tertutup');
 });
 
 // --- laporan ---------------------------------------------------------------

@@ -134,6 +134,22 @@ check(
     : 'TIDAK ADA .user-badge span/#lblUserEmail { text-overflow: ellipsis } -> username terpotong keras tanpa "..."'
 );
 
+// --- Navigasi mobile: hamburger membuka drawer, bukan bottom navigation -----
+const mobileDrawer = medias.find((b) =>
+  /max-width:\s*768px/i.test(b.cond) &&
+  /\.mobile-menu-btn\s*\{[^}]*display:\s*inline-flex/i.test(b.body) &&
+  /\.sidebar\.open\s*\{[^}]*transform:\s*translateX\(0\)/i.test(b.body) &&
+  /\.bottom-nav\s*\{\s*display:\s*none\s*!important/i.test(b.body)
+);
+check(
+  'NAV-1',
+  'Navigasi mobile memakai hamburger drawer dan menyembunyikan bottom navigation',
+  Boolean(mobileDrawer),
+  mobileDrawer
+    ? `ditemukan pada @media ${mobileDrawer.cond}`
+    : 'aturan hamburger drawer/bottom navigation tidak lengkap'
+);
+
 // --- laporan -----------------------------------------------------------------
 let failed = 0;
 console.log(`\nTarget : ${target}`);
