@@ -4898,12 +4898,13 @@
                 <th>Kategori</th>
                 <th>Deskripsi</th>
                 <th>Metode</th>
+                <th>Jenis</th>
                 <th>Nominal</th>
               </tr>
             </thead>
             <tbody id="cdTbody">
               <tr>
-                <td colspan="6" class="loading-text">Pilih periode tanggal dan klik "Tampilkan"</td>
+                <td colspan="7" class="loading-text">Pilih periode tanggal dan klik "Tampilkan"</td>
               </tr>
             </tbody>
           </table>
@@ -7683,7 +7684,7 @@
         return;
       }
 
-      isiTbody('cdTbody', htmlMemuat('Memuat...', 6));
+      isiTbody('cdTbody', htmlMemuat('Memuat...', 7));
 
       safeGoogleRun('getCreditDebitByRange', [getToken(), start, end, getCabangFilterModul('catatan')], function (res) {
         if (res && res.status === 'success') {
@@ -7691,7 +7692,7 @@
           renderCreditDebit(cachedCD);
         } else {
           showToast(res.message || 'Gagal memuat data keuangan', 'error');
-          isiTbody('cdTbody', '<tr><td colspan="6" class="empty-text">Gagal memuat data</td></tr>');
+          isiTbody('cdTbody', '<tr><td colspan="7" class="empty-text">Gagal memuat data</td></tr>');
         }
       });
     }
@@ -7708,13 +7709,14 @@
         '<td>' + escapeHtml(row.kategori || '-') + '</td>' +
         '<td>' + escapeHtml(row.deskripsi || '-') + '</td>' +
         '<td>' + escapeHtml(row.metodePembayaran || '-') + '</td>' +
+        '<td>' + escapeHtml(row.jenis || '-') + '</td>' +
         '<td class="' + nominalClass + '" style="font-weight:800;">' + formatIDR(row.nominal || 0) + '</td>' +
         '</tr>';
     }
 
     function renderCreditDebit(data) {
       paginasiSet('cdTbody', data || [], barisCreditDebit, {
-        kosong: '<tr><td colspan="6" class="empty-text">Tidak ada data pada periode ini</td></tr>'
+        kosong: '<tr><td colspan="7" class="empty-text">Tidak ada data pada periode ini</td></tr>'
       });
     }
 
@@ -7829,7 +7831,7 @@
       cachedCD = [];
       isiTbody('cdTbody',
         `<tr>
-          <td colspan="6" class="empty-text">
+          <td colspan="7" class="empty-text">
             Pilih periode dan klik "Tampilkan"
           </td>
         </tr>`);
