@@ -534,6 +534,99 @@ uji('kolom Jenis tidak ada: balas error, tidak menulis validasi', () => {
 });
 
 // =====================================================================
+// BAGIAN 7 - DROPDOWN KOLOM JENIS DI DALAM TABEL (SHEETS API)
+// =====================================================================
+// SpreadsheetApp ditolak Google untuk kolom bertipe tabel. Jalan resminya
+// Sheets API: perbarui aturan dropdown milik kolom Tabel, lalu baca ulang.
+console.log('');
+console.log('-- DROPDOWN TABEL LEWAT SHEETS API --');
+
+function sheetTabel(header, isiJenis) {
+  return {
+    getName: () => 'Credit/Debit',
+    getLastColumn: () => header.length,
+    getLastRow: () => 1 + isiJenis.length,
+    getMaxRows: () => 300,
+    getRange: (r, c, h, w) => ({
+      getValues: () => (r === 1 ? [header.slice()] : isiJenis.map((v) => [v])),
+      getDataValidations: () => [[null]],
+      setDataValidation: () => {},
+    }),
+  };
+}
+
+function tabelAwal() {
+  const kolom = [];
+  for (let i = 0; i < 7; i++) {
+    kolom.push({ columnIndex: i, columnName: ['Tanggal', 'Tipe', 'Kategori', 'Deskripsi', 'Metode Pembayaran', 'Nominal', 'Jenis'][i], columnType: 'TEXT' });
+  }
+  return { tableId: 'tabel-karangan', range: { startRowIndex: 0, endRowIndex: 4, startColumnIndex: 0, endColumnIndex: 7 }, columnProperties: kolom };
+}
+
+function stubSheets(tabel) {
+  const st = { tabel: tabel, tulis: 0, body: null };
+  return {
+    __st: st,
+    Spreadsheets: {
+      get: () => JSON.parse(JSON.stringify({
+        sheets: [{ properties: { title: 'Credit/Debit', sheetId: 1 }, tables: [st.tabel] }],
+      })),
+      batchUpdate: (body) => {
+        st.tulis++;
+        st.body = body;
+        st.tabel.columnProperties = body.requests[0].updateTable.table.columnProperties;
+        return {};
+      },
+    },
+  };
+}
+
+uji('pasang dropdown tabel: menulis DROPDOWN ke kolom Jenis lewat Sheets API', () => {
+  const tabel = tabelAwal();
+  const stub = stubSheets(tabel);
+  const sh = sheetTabel(HEADER, ['Bahan Baku', 'Prive', 'Kemasan']);
+  const c = muatCode(sh);
+  c.Sheets = stub;
+  const res = c.pasangDropdownTabelJenis();
+  eq(res.status, 'success', 'status');
+  eq(res.diperbarui, true, 'harus menulis sekali');
+  eq(stub.__st.tulis, 1, 'jumlah batchUpdate');
+  eq(stub.__st.body.requests[0].updateTable.fields, 'columnProperties', 'field mask');
+  eq(stub.__st.body.requests[0].updateTable.table.tableId, 'tabel-karangan', 'tableId');
+  const kolomJenis = stub.__st.body.requests[0].updateTable.table.columnProperties[6];
+  eq(kolomJenis.columnType, 'DROPDOWN', 'tipe kolom');
+  eq(kolomJenis.dataValidationRule.condition.type, 'ONE_OF_LIST', 'jenis aturan');
+  const nilai = kolomJenis.dataValidationRule.condition.values.map((x) => x.userEnteredValue);
+  eq(nilai.indexOf('Gaji Karyawan') >= 0, true, 'Gaji Karyawan harus ada');
+  eq(nilai.indexOf('Prive') >= 0, true, 'nilai lama di sheet harus ikut');
+  eq(JSON.stringify(nilai), JSON.stringify(res.daftarDiTabel), 'hasil baca ulang = daftar yang ditulis');
+});
+
+uji('pasang dropdown tabel: panggilan kedua tidak menulis ulang', () => {
+  const tabel = tabelAwal();
+  const stub = stubSheets(tabel);
+  const sh = sheetTabel(HEADER, ['Bahan Baku', 'Prive']);
+  const c = muatCode(sh);
+  c.Sheets = stub;
+  c.pasangDropdownTabelJenis();
+  const res2 = c.pasangDropdownTabelJenis();
+  eq(res2.status, 'success', 'status');
+  eq(res2.diperbarui, false, 'tidak boleh menulis ulang');
+  eq(stub.__st.tulis, 1, 'total batchUpdate tetap 1');
+});
+
+uji('pasang dropdown tabel: tanpa Tabel di sheet -> error, tidak menulis', () => {
+  const stub = stubSheets(null);
+  stub.Spreadsheets.get = () => ({ sheets: [{ properties: { title: 'Credit/Debit' } }] });
+  const sh = sheetTabel(HEADER, ['Bahan Baku']);
+  const c = muatCode(sh);
+  c.Sheets = stub;
+  const res = c.pasangDropdownTabelJenis();
+  eq(res.status, 'error', 'status');
+  eq(stub.__st.tulis, 0, 'batchUpdate tidak boleh dipanggil');
+});
+
+// =====================================================================
 console.log('');
 if (gagal.length) {
   console.log('DARI ' + (lulus + gagal.length) + ' TEST, GAGAL ' + gagal.length + ':');

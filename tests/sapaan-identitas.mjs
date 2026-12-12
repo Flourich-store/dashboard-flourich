@@ -109,7 +109,7 @@ const BAWAAN = new Set([
   // GAS / Google Apps Script
   'SpreadsheetApp', 'Utilities', 'Logger', 'HtmlService', 'DriveApp', 'UrlFetchApp', 'MailApp',
   'GmailApp', 'ScriptApp', 'TimeZone', 'PropertiesService', 'CacheService', 'LockService',
-  'Session', 'UserProperties', 'DataSourceBuilder', 'Apps'
+  'Session', 'UserProperties', 'DataSourceBuilder', 'Apps', 'Sheets', 'ContentService'
 ]);
 
 // --- nama yang dideklarasikan di seluruh file ---

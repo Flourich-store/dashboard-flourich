@@ -2325,8 +2325,17 @@ function _sinkronValidasiJenisCd(ss) {
   try { sesudah = _bacaValidasiJenisCd(sheet, idx, barisBukti); } catch (eBukti) { sesudah = null; }
   var cocok = !!sesudah && String(sesudah.daftar.join('|')) === String(diinginkan.join('|'));
 
+  // Baris data di dalam Tabel: satu-satunya jalan adalah Sheets API.
+  var hasilTabel = null;
+  if (kolomDiTabel) {
+    try { hasilTabel = pasangDropdownTabelJenis(); }
+    catch (eTabel) { hasilTabel = { status: 'error', message: String(eTabel && eTabel.message ? eTabel.message : eTabel) }; }
+    if (hasilTabel && hasilTabel.status === 'success') cocok = true;
+  }
+
   return {
     status: cocok ? 'success' : 'error',
+    tabel: hasilTabel,
     diperbarui: !sama,
     pesanPasang: hasilPasang ? hasilPasang.message : 'sudah sama, tidak ditulis ulang',
     sheet: 'Credit/Debit',
@@ -2338,6 +2347,113 @@ function _sinkronValidasiJenisCd(ss) {
     daftarDiSheet: sesudah ? sesudah.daftar : null,
     allowInvalidDiSheet: sesudah ? sesudah.allowInvalid : null,
     helpDiSheet: sesudah ? sesudah.help : ''
+  };
+}
+
+// Baca definisi Tabel Google Sheets di sheet Credit/Debit lewat Sheets API.
+// SpreadsheetApp tidak bisa melihat/mengubah kolom bertipe tabel.
+function _bacaTabelCreditDebitCd() {
+  var hasil = Sheets.Spreadsheets.get(getActiveSheetId(), {
+    fields: 'sheets(properties(sheetId,title),tables)'
+  });
+  var sheets = (hasil && hasil.sheets) || [];
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].properties && sheets[i].properties.title === 'Credit/Debit') {
+      return (sheets[i].tables || [])[0] || null;
+    }
+  }
+  return null;
+}
+
+// Nilai dropdown milik kolom Jenis DI DALAM Tabel Google Sheets.
+function _daftarAturanTabelCd(prop) {
+  var c = prop && prop.dataValidationRule && prop.dataValidationRule.condition;
+  var nilai = (c && c.values) || [];
+  var hasil = [];
+  for (var i = 0; i < nilai.length; i++) hasil.push(String(nilai[i].userEnteredValue || ''));
+  return hasil;
+}
+
+// Pasang dropdown Jenis pada kolom Tabel lewat Sheets API. SpreadsheetApp
+// DITOLAK Google untuk kolom bertipe tabel ("cells in typed columns"), jadi
+// ini satu-satunya jalan resmi. Aman diulang: hanya menulis bila daftar
+// berbeda, dan hasilnya dibaca ULANG dari server sebagai bukti.
+function pasangDropdownTabelJenis() {
+  var ss = getSpreadsheet();
+  var sheet = ss.getSheetByName('Credit/Debit');
+  if (!sheet) return { status: 'error', message: 'Sheet Credit/Debit tidak ditemukan' };
+  var headerRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0] || [];
+  var idx = _petaKolomCd(headerRow).jenis;
+  if (idx < 0) return { status: 'error', message: 'Kolom Jenis tidak ditemukan pada baris header' };
+
+  var tabel = _bacaTabelCreditDebitCd();
+  if (!tabel || !tabel.tableId) {
+    return { status: 'error', message: 'Sheet Credit/Debit tidak memakai Tabel Google Sheets' };
+  }
+  var mulaiKolom = (tabel.range && tabel.range.startColumnIndex) || 0;
+  var kolomRelatif = idx - mulaiKolom;
+
+  // Nilai lama ikut masuk daftar supaya chip yang sudah ada tidak dianggap
+  // tidak sah dan tidak ada data yang tampak rusak.
+  var daftar = _opsiDropdownJenisCd().slice();
+  var barisData = Math.max(0, sheet.getLastRow() - 1);
+  if (barisData > 0) {
+    var nilai = sheet.getRange(2, idx + 1, barisData, 1).getValues();
+    for (var r = 0; r < nilai.length; r++) {
+      var v = String(nilai[r][0] || '').trim();
+      if (v && daftar.indexOf(v) < 0) daftar.push(v);
+    }
+  }
+
+  var props = (tabel.columnProperties || []).slice();
+  var target = null;
+  for (var c = 0; c < props.length; c++) {
+    if (props[c].columnIndex === kolomRelatif) { target = props[c]; break; }
+  }
+  if (!target) return { status: 'error', message: 'Kolom Jenis tidak ada di dalam Tabel' };
+
+  var aturanLama = _daftarAturanTabelCd(target);
+  var perluUpdate = String(aturanLama.join('|')) !== String(daftar.join('|'));
+
+  if (perluUpdate) {
+    target.columnType = 'DROPDOWN';
+    target.dataValidationRule = {
+      condition: {
+        type: 'ONE_OF_LIST',
+        values: daftar.map(function (x) { return { userEnteredValue: x }; })
+      }
+    };
+    Sheets.Spreadsheets.batchUpdate({
+      requests: [{
+        updateTable: {
+          table: { tableId: tabel.tableId, columnProperties: props },
+          fields: 'columnProperties'
+        }
+      }]
+    }, getActiveSheetId());
+  }
+
+  // BUKTI: baca ulang dari server, bukan dari variabel lokal. Saat tidak ada
+  // perubahan, hasil pembacaan pertama sudah cukup (tidak perlu GET kedua).
+  var targetBaru = target;
+  if (perluUpdate) {
+    var tabelBaru = _bacaTabelCreditDebitCd();
+    var propsBaru = (tabelBaru && tabelBaru.columnProperties) || [];
+    targetBaru = null;
+    for (var k = 0; k < propsBaru.length; k++) {
+      if (propsBaru[k].columnIndex === kolomRelatif) { targetBaru = propsBaru[k]; break; }
+    }
+  }
+  var aturanBaru = _daftarAturanTabelCd(targetBaru);
+  var cocok = String(aturanBaru.join('|')) === String(daftar.join('|'));
+  return {
+    status: cocok ? 'success' : 'error',
+    diperbarui: perluUpdate,
+    tabelId: tabel.tableId,
+    kolomJenis: idx + 1,
+    tipeKolom: targetBaru ? String(targetBaru.columnType || '') : '',
+    daftarDiTabel: aturanBaru,
+    daftarDiinginkan: daftar
   };
 }
 
