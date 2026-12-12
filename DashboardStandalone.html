@@ -6586,7 +6586,16 @@
     }
 
     function renderReport(res) {
-      paginasiSet('tabelData', res.data || [], barisPenjualan, {
+      var dataTerbaru = (res.data || []).map(function(row, index) {
+        return { row: row, index: index };
+      });
+      dataTerbaru.sort(function(a, b) {
+        var urutanTanggal = String(b.row.tanggal || '').localeCompare(String(a.row.tanggal || ''));
+        return urutanTanggal || b.index - a.index;
+      });
+      paginasiSet('tabelData', dataTerbaru.map(function(item) {
+        return item.row;
+      }), barisPenjualan, {
         kosong: '<tr><td colspan="6" class="empty-text">Tidak ada data untuk ditampilkan.</td></tr>'
       });
     }

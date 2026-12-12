@@ -328,6 +328,34 @@ uji('renderReport mengisi data lewat paginasiSet', () => {
   benar(f.includes("paginasiSet('tabelData'"), 'renderReport tidak memakai paginasiSet');
 });
 
+uji('renderReport menampilkan transaksi terbaru lebih dulu tanpa mengubah data sumber', () => {
+  const f = potongFungsi(blok, 'function renderReport');
+  let dataTampil;
+  const ctx = {
+    barisPenjualan() {},
+    paginasiSet(id, data) { dataTampil = data; },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(f, ctx, { filename: 'renderReport.js' });
+
+  const data = [
+    { tanggal: '2026-06-20', namaProduk: 'Transaksi lama' },
+    { tanggal: '2026-06-21', namaProduk: 'Transaksi hari ini - lebih lama' },
+    { tanggal: '2026-06-21', namaProduk: 'Transaksi hari ini - terbaru' },
+    { tanggal: '2026-06-22', namaProduk: 'Transaksi terbaru' },
+  ];
+  const dataAsli = data.slice();
+  ctx.renderReport({ data });
+
+  eq(dataTampil.map((row) => row.namaProduk), [
+    'Transaksi terbaru',
+    'Transaksi hari ini - terbaru',
+    'Transaksi hari ini - lebih lama',
+    'Transaksi lama',
+  ], 'urutan tabel');
+  eq(data, dataAsli, 'data sumber harus tetap utuh');
+});
+
 uji('renderPeringatanKpiCd mengisi rincian lewat paginasiSet', () => {
   const f = potongFungsi(blok, 'function renderPeringatanKpiCd');
   benar(f.includes("paginasiSet('kpiCdRincianTbody'"), 'renderPeringatanKpiCd tidak memakai paginasiSet');
