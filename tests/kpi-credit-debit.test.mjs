@@ -251,6 +251,9 @@ const MATRIX = [
   ['CREDIT', 'Kemasan', 'INVENTORI', 'kemasan ikut HPP, tidak boleh deduction ganda'],
   ['CREDIT', 'Biaya Operasional', 'BIAYA_OPERASIONAL', 'biaya operasional'],
   ['CREDIT', 'biaya operasional', 'BIAYA_OPERASIONAL', 'huruf kecil + spasi'],
+  ['CREDIT', 'Gaji Karyawan', 'BIAYA_OPERASIONAL', 'gaji karyawan = beban usaha, mengurangi Laba Bersih'],
+  ['CREDIT', 'gaji karyawan', 'BIAYA_OPERASIONAL', 'variasi huruf kecil'],
+  ['CREDIT', 'GAJI_KARYAWAN', 'BIAYA_OPERASIONAL', 'sudah underscore'],
   ['CREDIT', 'Non Operasional', 'NON_OPERASIONAL', 'beban non-operasional'],
   ['CREDIT', 'NON_OPERASIONAL', 'NON_OPERASIONAL', 'sudah underscore'],
   ['CREDIT', 'Campuran', 'CAMPURAN', 'tidak boleh diasumsikan masuk kategori manapun'],
@@ -606,6 +609,54 @@ uji('rekonsiliasi: pendanaanModal dihitung tepat satu kali', () => {
     + a.inventori + a.campuran + a.tidakDikenali + a.pendanaanModal;
   eq(jumlah, 2100663, '900.137 + 900.413 + 300.113');
   eq(jumlah, BARIS_MODAL.reduce((s, r) => s + r[5], 0), 'harus sama dengan penjumlahan nominal di data karangan');
+});
+
+// =====================================================================
+// BAGIAN 9 - GAJI KARYAWAN = BIAYA, TAPI DIJUMLAH TERPISAH
+// =====================================================================
+// Kasus nyata: pembayaran gaji karyawan tercatat di Credit/Debit tanpa
+// pilihan Jenis yang cocok, sehingga barisnya TIDAK_DIKENAL dan tidak
+// mengurangi Laba Bersih. Gaji adalah beban usaha, jadi harus mengurangi
+// Laba Bersih, dan nominalnya tetap bisa dilihat sendiri (gajiKaryawan).
+const BARIS_GAJI = [
+  ['9/9/2024', 'CREDIT', 'Gaji', 'Karangan gaji 1', 'Transfer', 1500137, 'Gaji Karyawan'],
+  ['9/10/2024', 'CREDIT', 'Gaji', 'Karangan gaji 2', 'Tunai', 500113, 'Gaji Karyawan'],
+  ['9/11/2024', 'CREDIT', 'Sewa', 'Karangan sewa', 'Tunai', 300113, 'Biaya Operasional'],
+];
+const itemsGaji = BARIS_GAJI.map((r) => ({
+  tanggal: tglKeyLokal(r[0]),
+  tipe: r[1], kategori: r[2], deskripsi: r[3],
+  metodePembayaran: r[4], nominal: rupiah(r[5]), jenis: r[6],
+}));
+
+console.log('');
+console.log('-- GAJI KARYAWAN --');
+
+uji('gaji masuk biayaOperasional dan dijumlah terpisah di gajiKaryawan', () => {
+  const a = agregasi(itemsGaji, AWAL, AKHIR);
+  eq(a.biayaOperasional, 2300363, '1.500.137 + 500.113 + 300.113');
+  eq(a.gajiKaryawan, 2000250, 'hanya dua baris Gaji Karyawan');
+  eq(a.tidakDikenali, 0, 'gaji tidak boleh jatuh ke tak dikenal');
+  eq(a.tidakDikenaliDetail.length, 0, 'tidak ada baris perlu tindak lanjut');
+});
+
+uji('gaji mengurangi Laba Bersih', () => {
+  const a = agregasi(itemsGaji, AWAL, AKHIR);
+  eq(labaBersih({ omsetKotor: 3000113, totalHPP: 1000417, pendapatanLain: 0, biayaOperasional: a.biayaOperasional, bebanNonOperasional: 0 }), -300667, '3.000.113 - 1.000.417 - 2.300.363');
+});
+
+uji('rentang tanggal membatasi gajiKaryawan seperti bucket lain', () => {
+  const a = agregasi(itemsGaji, '2024-09-01', '2024-09-09');
+  eq(a.gajiKaryawan, 1500137, 'hanya gaji 9 Sep');
+  eq(a.biayaOperasional, 1500137, 'sewa 11 Sep di luar rentang');
+});
+
+uji('rekonsiliasi gaji: tidak dihitung dua kali', () => {
+  const a = agregasi(itemsGaji, AWAL, AKHIR);
+  const jumlah = a.biayaOperasional + a.bebanNonOperasional + a.pendapatanLain
+    + a.inventori + a.campuran + a.tidakDikenali + a.pendanaanModal;
+  eq(jumlah, BARIS_GAJI.reduce((s, r) => s + r[5], 0), 'total semua bucket = total baris');
+  eq(a.gajiKaryawan <= a.biayaOperasional, true, 'gajiKaryawan bagian dari biayaOperasional');
 });
 
 // ---------- ringkasan ----------

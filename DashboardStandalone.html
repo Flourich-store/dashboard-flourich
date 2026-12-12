@@ -6886,6 +6886,7 @@
       var baris = (res && res.perluTindakLanjut) || [];
       var belumMasuk = Number(r.tidakDikenali || 0);
       var pendanaanModal = Number(r.pendanaanModal || 0);
+      var gajiKaryawan = Number(r.gajiKaryawan || 0);
       // Catatan pendanaan: baris "Uang Modal" / "Pengembalian uang modal"
       // sudah diklasifikasi di backend (PENDANAAN_MODAL) dan sengaja TIDAK
       // dihitung sebagai Biaya Operasional. Nominalnya ditampilkan netral
@@ -6894,6 +6895,13 @@
       var catatanPendanaan = pendanaanModal > 0
         ? '<b>' + formatIDR(pendanaanModal) + '</b> tercatat sebagai <b>Pengembalian uang modal</b> (pendanaan pemilik). Sengaja TIDAK dihitung sebagai Biaya Operasional, jadi tidak memengaruhi Laba Bersih.'
         : '';
+      // Catatan gaji: label "Gaji Karyawan" dihitung sebagai Biaya
+      // Operasional (mengurangi Laba Bersih). Nominalnya disebut supaya
+      // pencatatan penggajian terlihat tanpa membuka sheet.
+      var catatanGaji = gajiKaryawan > 0
+        ? '<b>' + formatIDR(gajiKaryawan) + '</b> tercatat sebagai <b>Gaji Karyawan</b> dan sudah dihitung sebagai Biaya Operasional di Laba Bersih.'
+        : '';
+      var catatanCd = [catatanPendanaan, catatanGaji].filter(Boolean).join('<br>');
 
       // Kasus gagal baca / kolom Jenis hilang: ini kondisi breakdown, bukan
       // "semua beres". Nominal tidak bisa dihitung sama sekali.
@@ -6912,11 +6920,12 @@
           teks.innerHTML = 'Sheet Credit/Debit tidak punya kolom <b>Jenis</b>, ' +
             'jadi setiap baris tanpa penanda kategori. <b>' + formatIDR(belumMasuk) +
             '</b> belum masuk Laba Bersih. Tambahkan kolom <b>Jenis</b> di sheet ' +
-            'Credit/Debit (isilah: Biaya Operasional / Non Operasional / ' +
-            'Bahan Baku / Kemasan / Pendapatan Lain / Campuran), lalu muat ulang laporan.';
+            'Credit/Debit (isilah: Biaya Operasional / Gaji Karyawan / ' +
+            'Non Operasional / Bahan Baku / Kemasan / Pendapatan Lain / Campuran), ' +
+            'lalu muat ulang laporan.';
         }
         kotak.hidden = false;
-        if (catatanPendanaan) teks.innerHTML += '<br>' + catatanPendanaan;
+        if (catatanCd) teks.innerHTML += '<br>' + catatanCd;
       } else if (baris.length) {
         judul.innerHTML = baris.length + ' baris Credit/Debit belum terkategori';
         teks.innerHTML = '<b>' + formatIDR(belumMasuk) + '</b> belum masuk Laba Bersih ' +
@@ -6924,13 +6933,13 @@
           'Baris ini tidak diasumsikan masuk kategori mana pun - ' +
           'lihat rinciannya di tab <b>Catatan Keuangan</b>.';
         kotak.hidden = false;
-        if (catatanPendanaan) teks.innerHTML += '<br>' + catatanPendanaan;
+        if (catatanCd) teks.innerHTML += '<br>' + catatanCd;
       } else {
         // Semua baris punya Jenis yang dikenali. Kalau ada catatan
         // pendanaan modal, tampilkan netral; kalau tidak, sembunyikan.
-        kotak.hidden = !catatanPendanaan;
-        judul.innerHTML = catatanPendanaan ? 'Catatan Credit/Debit periode ini' : 'Baris Credit/Debit belum terkategori';
-        teks.innerHTML = catatanPendanaan;
+        kotak.hidden = !catatanCd;
+        judul.innerHTML = catatanCd ? 'Catatan Credit/Debit periode ini' : 'Baris Credit/Debit belum terkategori';
+        teks.innerHTML = catatanCd;
       }
       if (breakdown) {
         // Rincian per baris tidak bisa ditampilkan kalau yang terjadi adalah

@@ -311,6 +311,39 @@ uji('tanpa pendanaan: perilaku lama dipertahankan (panel disembunyikan)', () => 
   eq(dom.kpiCdPeringatanJudul.innerHTML, 'Baris Credit/Debit belum terkategori', 'judul default berubah');
 });
 
+// Gaji karyawan: sudah dihitung sebagai Biaya Operasional (mengurangi
+// Laba Bersih), jadi panel hanya memberi CATATAN nominal, bukan peringatan.
+uji('catatan gaji karyawan: tampil netral dengan nominalnya', () => {
+  const { ctx, dom } = muatPanel();
+  ctx.renderPeringatanKpiCd({
+    rincianCreditDebit: { tidakDikenali: 0, gajiKaryawan: 1250037, kolomJenisHilang: false, gagalDibaca: false },
+    perluTindakLanjut: [],
+  });
+  benar(dom.kpiCdPeringatan.hidden === false, 'catatan gaji harus tampil');
+  benar(dom.kpiCdPeringatanJudul.innerHTML.includes('Catatan'), 'judul harus netral');
+  eq(dom.kpiCdPeringatanTeks.innerHTML.indexOf('Rp1.250.037') >= 0, true, 'nominal gaji tidak disebut');
+  eq(dom.kpiCdPeringatanTeks.innerHTML.indexOf('Gaji Karyawan') >= 0, true, 'label gaji tidak disebut');
+  eq(dom.kpiCdPeringatanTeks.innerHTML.indexOf('Biaya Operasional') >= 0, true, 'dampak ke laba tidak dijelaskan');
+  benar(dom.kpiCdRincian.hidden === true, 'tabel baris bermasalah tidak boleh tampil');
+});
+
+uji('catatan gaji menyatu dengan catatan pendanaan modal', () => {
+  const { ctx, dom } = muatPanel();
+  ctx.renderPeringatanKpiCd({
+    rincianCreditDebit: { tidakDikenali: 0, gajiKaryawan: 1250037, pendanaanModal: 3600137, kolomJenisHilang: false, gagalDibaca: false },
+    perluTindakLanjut: [],
+  });
+  const t = dom.kpiCdPeringatanTeks.innerHTML;
+  benar(t.includes('Rp1.250.037'), 'gaji tidak tampil');
+  benar(t.includes('Rp3.600.137'), 'pendanaan tidak tampil');
+});
+
+uji('tanpa gaji & tanpa pendanaan: panel tetap disembunyikan', () => {
+  const { ctx, dom } = muatPanel();
+  ctx.renderPeringatanKpiCd({ rincianCreditDebit: { tidakDikenali: 0, gajiKaryawan: 0, kolomJenisHilang: false, gagalDibaca: false }, perluTindakLanjut: [] });
+  benar(dom.kpiCdPeringatan.hidden === true, 'panel muncul tanpa alasan');
+});
+
 // ---------- ringkasan ----------
 console.log('');
 if (gagal.length) {

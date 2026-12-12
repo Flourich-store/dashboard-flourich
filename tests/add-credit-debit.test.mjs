@@ -79,7 +79,19 @@ function muatCode(sheet) {
   const ss = { getSheetByName: (n) => (n === 'Credit/Debit' ? sheet : null), getSheets: () => [] };
   const ctx = {
     console,
-    SpreadsheetApp: { openById: () => ss, getActiveSpreadsheet() { return this.openById(); } },
+    SpreadsheetApp: {
+      openById: () => ss,
+      getActiveSpreadsheet() { return this.openById(); },
+      newDataValidation() {
+        return {
+          daftar: null, invalid: null, help: '',
+          requireValueInList(list, ui) { this.daftar = list; this.dropdown = ui; return this; },
+          setAllowInvalid(v) { this.invalid = v; return this; },
+          setHelpText(v) { this.help = v; return this; },
+          build() { return this; },
+        };
+      },
+    },
     Logger: { log() {}, warn() {}, error() {} },
     CacheService: {
       getScriptCache: () => ({
@@ -110,7 +122,7 @@ function muatCode(sheet) {
 const HEADER = ['Tanggal', 'Tipe', 'Kategori', 'Deskripsi', 'Metode Pembayaran', 'Nominal', 'Jenis'];
 const DATA = { tanggal: '2024-03-05', kategori: 'Karangan', deskripsi: 'Transaksi karangan', metodePembayaran: 'Cash', nominal: 137001 };
 
-const DAFTAR_CREDIT = ['Bahan Baku', 'Kemasan', 'Biaya Operasional', 'Non Operasional', 'Uang Modal'];
+const DAFTAR_CREDIT = ['Bahan Baku', 'Kemasan', 'Biaya Operasional', 'Gaji Karyawan', 'Non Operasional', 'Uang Modal'];
 const DAFTAR_DEBIT = ['Pendapatan Lain'];
 
 function siapkan(header, isi) {
@@ -137,7 +149,7 @@ uji('CD_JENIS_VALID tersedia sebagai konstanta tunggal', () => {
   if (typeof CD !== 'object' || Array.isArray(CD)) throw new Error('harus objek per tipe, dapat ' + (Array.isArray(CD) ? 'array' : typeof CD));
 });
 
-uji('daftar CREDIT persis 5 label yang disepakati', () => {
+uji('daftar CREDIT persis 6 label yang disepakati', () => {
   eq(JSON.stringify(CD.CREDIT), JSON.stringify(DAFTAR_CREDIT), 'CREDIT');
 });
 
@@ -174,6 +186,12 @@ uji('CAMPURAN tetap dikenali laporan untuk baris lama', () => {
 uji('"Pengembalian uang modal" tetap dikenali laporan untuk baris lama', () => {
   eq(satu.ctx._peranBarisCd('Pengembalian uang modal', 'CREDIT'), 'PENDANAAN_MODAL', 'bucket');
   eq(satu.ctx._peranBarisCd('Uang Modal', 'CREDIT'), 'PENDANAAN_MODAL', 'bucket');
+});
+
+uji('CREDIT + Gaji Karyawan dihitung sebagai Biaya Operasional (beban usaha)', () => {
+  eq(satu.ctx._peranBarisCd('Gaji Karyawan', 'CREDIT'), 'BIAYA_OPERASIONAL', 'bucket');
+  eq(satu.ctx._peranBarisCd('gaji karyawan', 'CREDIT'), 'BIAYA_OPERASIONAL', 'variasi huruf kecil');
+  eq(satu.ctx._peranBarisCd('Gaji Karyawan', 'DEBIT'), 'TIDAK_DIKENAL', 'DEBIT + gaji tidak boleh jadi beban');
 });
 
 uji('Jenis kosong tetap TIDAK_DIKENAL (memicu panel peringatan)', () => {
@@ -387,6 +405,66 @@ uji('clearPengeluaranForm ikut mereset cdJenisInp', () => {
   const fn = html.match(/function clearPengeluaranForm\(\)[\s\S]*?\n    \}/);
   ada(fn, 'fungsi clearPengeluaranForm tidak ditemukan');
   ada(/cdJenisInp/.test(fn[0]), 'cdJenisInp tidak direset — sisa pilihan bisa bocor ke transaksi berikutnya');
+});
+
+// =====================================================================
+// BAGIAN 6 - DROPDOWN JENIS DI SPREADSHEET
+// =====================================================================
+console.log('');
+console.log('-- DROPDOWN JENIS DI SHEET (pasangValidasiJenisCd) --');
+
+function sheetValidasi(header) {
+  const rekam = { aturan: null, range: null };
+  return {
+    __rekam: rekam,
+    getName: () => 'Credit/Debit',
+    getLastColumn: () => header.length,
+    getLastRow: () => 1,
+    getMaxRows: () => 300,
+    getRange: (r, c, h, w) => ({
+      getValues: () => [header.slice()],
+      setDataValidation: (a) => { rekam.aturan = a; rekam.range = { r, c, h, w }; },
+    }),
+  };
+}
+
+uji('pasangValidasiJenisCd tersedia dan memasang dropdown di kolom Jenis', () => {
+  const sh = sheetValidasi(HEADER);
+  const c = muatCode(sh);
+  ada(typeof c.pasangValidasiJenisCd === 'function', 'pasangValidasiJenisCd');
+  const res = c.pasangValidasiJenisCd();
+  eq(res.status, 'success', 'status');
+  ada(sh.__rekam.aturan, 'aturan validasi tidak dipasang');
+  eq(sh.__rekam.range.c, 7, 'kolom tujuan (Jenis = kolom G)');
+  eq(sh.__rekam.range.r, 2, 'mulai baris data pertama');
+});
+
+uji('dropdown sheet memuat semua label valid termasuk Gaji Karyawan', () => {
+  const sh = sheetValidasi(HEADER);
+  const c = muatCode(sh);
+  c.pasangValidasiJenisCd();
+  const daftar = sh.__rekam.aturan.daftar;
+  eq(JSON.stringify(daftar.slice(0, DAFTAR_CREDIT.length)), JSON.stringify(DAFTAR_CREDIT), 'label CREDIT');
+  ada(daftar.indexOf('Pendapatan Lain') >= 0, 'Pendapatan Lain (DEBIT)');
+  // Label lama tetap bisa dipilih supaya baris lama tidak perlu diketik ulang.
+  ada(daftar.indexOf('Campuran') >= 0, 'Campuran (label lama)');
+  ada(daftar.indexOf('Pengembalian uang modal') >= 0, 'Pengembalian uang modal (label lama)');
+});
+
+uji('dropdown tidak menolak nilai lama (allowInvalid) dan punya bantuan', () => {
+  const sh = sheetValidasi(HEADER);
+  const c = muatCode(sh);
+  c.pasangValidasiJenisCd();
+  eq(sh.__rekam.aturan.invalid, true, 'allowInvalid');
+  ada(String(sh.__rekam.aturan.help).indexOf('Gaji Karyawan') >= 0, 'teks bantuan menyebut Gaji Karyawan');
+});
+
+uji('kolom Jenis tidak ada: balas error, tidak menulis validasi', () => {
+  const sh = sheetValidasi(['Tanggal', 'Tipe', 'Kategori', 'Deskripsi', 'Metode Pembayaran', 'Nominal']);
+  const c = muatCode(sh);
+  const res = c.pasangValidasiJenisCd();
+  eq(res.status, 'error', 'status');
+  eq(sh.__rekam.aturan, null, 'validasi tidak boleh dipasang');
 });
 
 // =====================================================================

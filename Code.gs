@@ -1139,6 +1139,7 @@ function getReportByDateRange(token, startDate, endDate, cabangFilter) {
     var inventori = 0;
     var campuran = 0;
     var pendanaanModal = 0;
+    var gajiKaryawan = 0;
     var tidakDikenali = 0;
     var perluTindakLanjut = [];
     var kolomJenisHilang = false;
@@ -1154,6 +1155,7 @@ function getReportByDateRange(token, startDate, endDate, cabangFilter) {
       inventori = aggCd.inventori;
       campuran = aggCd.campuran;
       pendanaanModal = aggCd.pendanaanModal;
+      gajiKaryawan = aggCd.gajiKaryawan || 0;
       tidakDikenali = aggCd.tidakDikenali;
       perluTindakLanjut = aggCd.tidakDikenaliDetail;
       kolomJenisHilang = aggCd.kolomJenisHilang;
@@ -1232,6 +1234,7 @@ function getReportByDateRange(token, startDate, endDate, cabangFilter) {
         inventori: inventori,
         campuran: campuran,
         pendanaanModal: pendanaanModal,
+        gajiKaryawan: gajiKaryawan,
         tidakDikenali: tidakDikenali,
         kolomJenisHilang: kolomJenisHilang,
         gagalDibaca: cdGagalDibaca
@@ -2214,18 +2217,57 @@ var CD_NOMINAL_HEADERS = ['nominal', 'jumlah', 'nilai'];
 //   1. validasi server di addCreditDebit,
 //   2. form dashboard lewat getCreditDebitJenisOptions (HTML dilarang
 //      menyalin daftar ini menjadi <option> hard-coded),
-//   3. pemasangan dropdown validasi data di kolom Jenis sheet.
-// Menambah label di sini otomatis membuka pilihan di form dan di validasi
-// server; daftar untuk Google Sheets harus ikut diperbarui (tests/
-// add-credit-debit.test.mjs mencetaknya dari konstanta ini).
+//   3. pemasangan dropdown validasi data di kolom Jenis sheet (fungsi
+//      pasangValidasiJenisCd di bawah, dijalankan sekali dari editor).
+// Menambah label di sini otomatis membuka pilihan di form, di validasi
+// server, dan di dropdown sheet yang dipasang ulang.
 //
 // CATATAN: daftar ini hanya untuk input BARU. Label lama yang tidak ada di
 // sini ("Campuran", "Pengembalian uang modal", "operasional") TETAP
 // dikenali _peranBarisCd untuk baris yang sudah ada di sheet.
 var CD_JENIS_VALID = {
-  CREDIT: ['Bahan Baku', 'Kemasan', 'Biaya Operasional', 'Non Operasional', 'Uang Modal'],
+  CREDIT: ['Bahan Baku', 'Kemasan', 'Biaya Operasional', 'Gaji Karyawan', 'Non Operasional', 'Uang Modal'],
   DEBIT: ['Pendapatan Lain']
 };
+
+// Daftar untuk dropdown kolom Jenis di sheet. Label lama ("Campuran",
+// "Pengembalian uang modal") ikut ditampilkan supaya baris lama tetap bisa
+// dipilih ulang tanpa diketik manual. Input BARU tetap dibatasi
+// CD_JENIS_VALID oleh addCreditDebit.
+function _opsiDropdownJenisCd() {
+  var opsi = CD_JENIS_VALID.CREDIT.concat(CD_JENIS_VALID.DEBIT);
+  var lama = ['Campuran', 'Pengembalian uang modal'];
+  for (var i = 0; i < lama.length; i++) {
+    if (opsi.indexOf(lama[i]) < 0) opsi.push(lama[i]);
+  }
+  return opsi;
+}
+
+// Pasang dropdown Jenis pada kolom Jenis sheet Credit/Debit supaya nilai
+// yang diketik langsung di spreadsheet sama dengan daftar di Code.gs.
+// Jalankan SEKALI dari editor Apps Script (pilih fungsi ini, klik Run).
+// Baris lama yang nilainya di luar daftar TIDAK ditolak (allowInvalid) -
+// validasi hanya menolong pengetikan, bukan menghapus data lama.
+function pasangValidasiJenisCd() {
+  var ss = getSpreadsheet();
+  var sheet = ss.getSheetByName('Credit/Debit');
+  if (!sheet) return { status: 'error', message: 'Sheet Credit/Debit tidak ditemukan' };
+  var headerRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0] || [];
+  var idx = _petaKolomCd(headerRow).jenis;
+  if (idx < 0) {
+    return { status: 'error', message: 'Kolom Jenis tidak ditemukan pada baris header sheet Credit/Debit' };
+  }
+  var barisAwal = 2;
+  var barisAkhir = Math.max(sheet.getMaxRows(), sheet.getLastRow() + 200);
+  var aturan = SpreadsheetApp.newDataValidation()
+    .requireValueInList(_opsiDropdownJenisCd(), true)
+    .setAllowInvalid(true)
+    .setHelpText('Pilih Jenis. Input baru: ' + CD_JENIS_VALID.CREDIT.join(' / ') +
+      ' (Credit) atau ' + CD_JENIS_VALID.DEBIT.join(' / ') + ' (Debit).')
+    .build();
+  sheet.getRange(barisAwal, idx + 1, barisAkhir - barisAwal + 1, 1).setDataValidation(aturan);
+  return { status: 'success', message: 'Dropdown Jenis terpasang di kolom ' + (idx + 1) };
+}
 
 // Kembalikan label KANONIK bila jenis valid untuk tipe itu, atau '' bila
 // tidak. Pencocokan PERSIS setelah trim: label yang sampai ke sheet selalu
@@ -2366,6 +2408,9 @@ function _readCreditDebitItems(ss, startDate, endDate, cabangFilter) {
 //   PENDANAAN_MODAL      -> CREDIT berlabel "Uang Modal" / "Pengembalian uang
 //     modal" (keputusan pemilik 2026-10-02): dana kembali ke pemilik
 //     (drawings), bukan beban usaha. Dilaporkan terpisah di dashboard.
+//   GAJI_KARYAWAN        -> BUKAN bucket terpisah. Gaji adalah beban usaha,
+//     jadi sengaja masuk BIAYA_OPERASIONAL dan mengurangi Laba Bersih.
+//     Nominalnya dijumlah terpisah di gajiKaryawan untuk catatan penggajian.
 //   TIDAK_DIKENAL        -> Jenis kosong / nilai lama ("operasional") yang
 //     tidak punyapadanan di skema baru. Dilaporkan eksplisit ke dashboard.
 //
@@ -2387,6 +2432,10 @@ function _peranBarisCd(jenis, tipe) {
   var t = String(tipe === undefined || tipe === null ? '' : tipe).trim().toUpperCase();
 
   if (t === 'CREDIT' && j === 'BIAYA_OPERASIONAL') return 'BIAYA_OPERASIONAL';
+  // Gaji karyawan = beban usaha nyata, jadi ikut mengurangi Laba Bersih
+  // lewat bucket Biaya Operasional. Nominalnya dijumlah terpisah
+  // (gajiKaryawan) supaya penggajian tetap terlihat di dashboard.
+  if (t === 'CREDIT' && j === 'GAJI_KARYAWAN') return 'BIAYA_OPERASIONAL';
   if (t === 'CREDIT' && j === 'NON_OPERASIONAL') return 'NON_OPERASIONAL';
   if (t === 'DEBIT' && j === 'PENDAPATAN_LAIN') return 'PENDAPATAN_LAIN';
   if (t === 'CREDIT' && (j === 'BAHAN_BAKU' || j === 'KEMASAN')) return 'INVENTORI';
@@ -2426,6 +2475,7 @@ function _agregasiKpiCd(cdItems, startKey, endKey, prevStartKey, prevEndKey) {
     pendapatanLain: 0,
     inventori: 0,
     pendanaanModal: 0,
+    gajiKaryawan: 0,
     campuran: 0,
     tidakDikenali: 0,
     tidakDikenaliDetail: [],
@@ -2452,6 +2502,7 @@ function _agregasiKpiCd(cdItems, startKey, endKey, prevStartKey, prevEndKey) {
 
     if (peran === 'BIAYA_OPERASIONAL') {
       if (inCur) a.biayaOperasional += v;
+      if (inCur && _normJenisCd(it.jenis) === 'GAJI_KARYAWAN') a.gajiKaryawan += v;
       if (inPrev) a.prevBiayaOperasional += v;
     } else if (peran === 'NON_OPERASIONAL') {
       if (inCur) a.bebanNonOperasional += v;
