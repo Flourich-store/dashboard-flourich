@@ -2269,6 +2269,78 @@ function pasangValidasiJenisCd() {
   return { status: 'success', message: 'Dropdown Jenis terpasang di kolom ' + (idx + 1) };
 }
 
+// Baca aturan validasi yang SUDAH terpasang di satu sel kolom Jenis.
+// Dipakai untuk memutuskan perlu menulis ulang atau tidak, dan untuk
+// membuktikan isi sheet sesudah pemasangan.
+function _bacaValidasiJenisCd(sheet, idx, baris) {
+  var dv = sheet.getRange(baris, idx + 1, 1, 1).getDataValidations()[0][0];
+  if (!dv) return null;
+  var vals = dv.getCriteriaValues ? dv.getCriteriaValues() : [];
+  // Apps Script membungkus daftar dalam satu array lagi: [['a','b']].
+  var daftar = (vals && vals.length && Array.isArray(vals[0])) ? vals[0] : (vals || []);
+  return {
+    daftar: daftar,
+    allowInvalid: dv.getAllowInvalid ? !!dv.getAllowInvalid() : null,
+    help: dv.getHelpText ? String(dv.getHelpText() || '') : ''
+  };
+}
+
+// Samakan dropdown kolom Jenis di sheet dengan CD_JENIS_VALID. Aman
+// dijalankan berkali-kali: menulis HANYA kalau daftarnya berbeda, jadi
+// pemanggilan rutin tidak mengubah apa pun.
+// Kolom yang berada di dalam Tabel Google Sheets tidak bisa diubah lewat
+// Apps Script; bagian itu dilaporkan (kolomDiTabel) dan sisanya tetap jalan.
+// Dipanggil otomatis dari getCreditDebitJenisOptions (form dashboard),
+// sehingga penambahan label baru tidak butuh langkah manual di editor.
+function _sinkronValidasiJenisCd(ss) {
+  ss = ss || getSpreadsheet();
+  var sheet = ss.getSheetByName('Credit/Debit');
+  if (!sheet) return { status: 'error', message: 'Sheet Credit/Debit tidak ditemukan' };
+  var headerRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0] || [];
+  var idx = _petaKolomCd(headerRow).jenis;
+  if (idx < 0) {
+    return { status: 'error', message: 'Kolom Jenis tidak ditemukan pada baris header sheet Credit/Debit' };
+  }
+  var diinginkan = _opsiDropdownJenisCd();
+  var kolomDiTabel = false;
+  var sudah = null;
+  // Baris data bisa berada di dalam "Tabel" Google Sheets. Kolom bertipe
+  // tabel menolak dibaca/diubah lewat Apps Script (batasan Google, bukan bug
+  // kode ini). Kegagalan membaca di sini TIDAK boleh menggagalkan
+  // penyelarasan untuk baris lain di bawah tabel.
+  try {
+    sudah = _bacaValidasiJenisCd(sheet, idx, 2);
+  } catch (eBacaData) {
+    kolomDiTabel = true;
+    sudah = null;
+  }
+  var sama = !!sudah && String(sudah.daftar.join('|')) === String(diinginkan.join('|'));
+  var hasilPasang = null;
+  if (!sama) hasilPasang = pasangValidasiJenisCd();
+
+  // Bukti dibaca dari baris kosong pertama sesudah data: baris itu di luar
+  // Tabel, jadi selalu bisa diperiksa.
+  var barisBukti = Math.max(2, sheet.getLastRow() + 1);
+  var sesudah = null;
+  try { sesudah = _bacaValidasiJenisCd(sheet, idx, barisBukti); } catch (eBukti) { sesudah = null; }
+  var cocok = !!sesudah && String(sesudah.daftar.join('|')) === String(diinginkan.join('|'));
+
+  return {
+    status: cocok ? 'success' : 'error',
+    diperbarui: !sama,
+    pesanPasang: hasilPasang ? hasilPasang.message : 'sudah sama, tidak ditulis ulang',
+    sheet: 'Credit/Debit',
+    kolomJenis: idx + 1,
+    barisMulai: 2,
+    barisBukti: barisBukti,
+    kolomDiTabel: kolomDiTabel,
+    daftarDiinginkan: diinginkan,
+    daftarDiSheet: sesudah ? sesudah.daftar : null,
+    allowInvalidDiSheet: sesudah ? sesudah.allowInvalid : null,
+    helpDiSheet: sesudah ? sesudah.help : ''
+  };
+}
+
 // Kembalikan label KANONIK bila jenis valid untuk tipe itu, atau '' bila
 // tidak. Pencocokan PERSIS setelah trim: label yang sampai ke sheet selalu
 // identik dengan daftar validasi, tanpa perubahan huruf besar/kecil atau
@@ -2288,6 +2360,10 @@ function _labelJenisCd(tipe, jenis) {
 function getCreditDebitJenisOptions(token) {
   return _guardToken(function () {
     _verifyToken(token, false);
+    // Setiap form Catatan Keuangan dibuka, dropdown kolom Jenis di sheet
+    // ikut diselaraskan. Gagal di sini TIDAK boleh menggagalkan form.
+    try { _sinkronValidasiJenisCd(getSpreadsheet()); }
+    catch (e) { Logger.log('Sinkron validasi Jenis dilewati: ' + e); }
     return {
       status: 'success',
       data: {

@@ -88,6 +88,9 @@ function muatCode(sheet) {
           requireValueInList(list, ui) { this.daftar = list; this.dropdown = ui; return this; },
           setAllowInvalid(v) { this.invalid = v; return this; },
           setHelpText(v) { this.help = v; return this; },
+          getCriteriaValues() { return [this.daftar]; },
+          getAllowInvalid() { return this.invalid; },
+          getHelpText() { return this.help; },
           build() { return this; },
         };
       },
@@ -457,6 +460,69 @@ uji('dropdown tidak menolak nilai lama (allowInvalid) dan punya bantuan', () => 
   c.pasangValidasiJenisCd();
   eq(sh.__rekam.aturan.invalid, true, 'allowInvalid');
   ada(String(sh.__rekam.aturan.help).indexOf('Gaji Karyawan') >= 0, 'teks bantuan menyebut Gaji Karyawan');
+});
+
+// Sheet dengan aturan validasi yang bisa dibaca ulang, untuk menguji
+// sinkronisasi otomatis (idempoten).
+function sheetSinkron(header) {
+  const state = { dv: null, tulisan: 0 };
+  const sheet = {
+    __state: state,
+    getName: () => 'Credit/Debit',
+    getLastColumn: () => header.length,
+    getLastRow: () => 3,
+    getMaxRows: () => 400,
+    getRange: (r, c, h, w) => ({
+      getValues: () => [header.slice()],
+      getDataValidations: () => [[state.dv]],
+      setDataValidation: (a) => { state.dv = a; state.tulisan++; },
+    }),
+  };
+  return sheet;
+}
+
+uji('sinkron: memasang dropdown saat kolom Jenis belum punya aturan', () => {
+  const sh = sheetSinkron(HEADER);
+  const c = muatCode(sh);
+  const res = c._sinkronValidasiJenisCd({
+    getSheetByName: (n) => (n === 'Credit/Debit' ? sh : null),
+  });
+  eq(res.status, 'success', 'status');
+  eq(res.diperbarui, true, 'harus menulis sekali');
+  eq(sh.__state.tulisan, 1, 'jumlah penulisan validasi');
+  eq(res.kolomJenis, 7, 'kolom Jenis');
+  eq(res.daftarDiSheet.indexOf('Gaji Karyawan') >= 0, true, 'Gaji Karyawan harus ada di sheet');
+});
+
+uji('sinkron: daftar sudah sama -> TIDAK menulis ulang', () => {
+  const sh = sheetSinkron(HEADER);
+  const c = muatCode(sh);
+  const ss = { getSheetByName: (n) => (n === 'Credit/Debit' ? sh : null) };
+  c._sinkronValidasiJenisCd(ss);
+  const res2 = c._sinkronValidasiJenisCd(ss);
+  eq(res2.diperbarui, false, 'panggilan kedua tidak boleh menulis');
+  eq(sh.__state.tulisan, 1, 'total penulisan tetap 1');
+});
+
+uji('sinkron: daftar sheet ketinggalan (tanpa Gaji Karyawan) -> diperbarui', () => {
+  const sh = sheetSinkron(HEADER);
+  const c = muatCode(sh);
+  const ss = { getSheetByName: (n) => (n === 'Credit/Debit' ? sh : null) };
+  c._sinkronValidasiJenisCd(ss);
+  // Tiru aturan lama: daftar tanpa Gaji Karyawan.
+  sh.__state.dv.daftar = DAFTAR_CREDIT.filter((x) => x !== 'Gaji Karyawan');
+  const res = c._sinkronValidasiJenisCd(ss);
+  eq(res.diperbarui, true, 'harus menulis ulang');
+  eq(sh.__state.dv.daftar.indexOf('Gaji Karyawan') >= 0, true, 'label baru masuk');
+  eq(sh.__state.tulisan, 2, 'jumlah penulisan');
+});
+
+uji('form membuka: getCreditDebitJenisOptions ikut menyelaraskan dropdown', () => {
+  const sh = sheetSinkron(HEADER);
+  const c = muatCode(sh);
+  c.getCreditDebitJenisOptions(KUNCI);
+  eq(sh.__state.dv !== null, true, 'dropdown tidak dipasang saat form dibuka');
+  eq(sh.__state.dv.daftar.indexOf('Gaji Karyawan') >= 0, true, 'label baru tidak ada');
 });
 
 uji('kolom Jenis tidak ada: balas error, tidak menulis validasi', () => {
