@@ -127,6 +127,52 @@ function _ensureProdukHppColumn(ss) {
   return sheet;
 }
 
+function _ensureProdukDiscountColumns(sheet) {
+  if (!sheet) return null;
+  var headers = sheet.getLastColumn() >= 1
+    ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+    : [];
+  var required = ['Diskon Aktif', 'Tipe Diskon', 'Nilai Diskon'];
+  for (var i = 0; i < required.length; i++) {
+    var normalized = required[i].toLowerCase();
+    var found = headers.some(function (header) {
+      return String(header || '').trim().toLowerCase() === normalized;
+    });
+    if (!found) {
+      var col = sheet.getLastColumn() + 1;
+      sheet.getRange(1, col).setValue(required[i]);
+      sheet.getRange(1, col).setFontWeight('bold');
+      headers[col - 1] = required[i];
+    }
+  }
+  return sheet;
+}
+
+function _idxProdukHeader(header, aliases, fallback) {
+  var normalized = header.map(function (value) {
+    return String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+  });
+  for (var i = 0; i < aliases.length; i++) {
+    var idx = normalized.indexOf(String(aliases[i]).toLowerCase().replace(/[\s_-]+/g, ''));
+    if (idx !== -1) return idx;
+  }
+  return fallback;
+}
+
+function _diskonAktif(value) {
+  return value === true || ['true', '1', 'ya', 'yes'].indexOf(String(value || '').trim().toLowerCase()) !== -1;
+}
+
+function _validasiDiskonProduk(aktif, tipe, nilai, harga) {
+  if (!aktif) return '';
+  if (!isFinite(harga) || harga < 0) return 'Harga produk tidak valid';
+  if (tipe !== 'PERSEN' && tipe !== 'NOMINAL') return 'Tipe diskon harus Persen atau Nominal';
+  if (!isFinite(nilai) || nilai <= 0) return 'Nilai diskon harus lebih dari 0';
+  if (tipe === 'PERSEN' && nilai > 100) return 'Diskon persen maksimal 100%';
+  if (tipe === 'NOMINAL' && nilai > harga) return 'Diskon nominal tidak boleh melebihi harga produk';
+  return '';
+}
+
 // Ambil HPP/unit dari master Produk. Return {rate, found} — found=false
 // berarti produk tidak ada di master / HPP kosong (pemanggil memakai fallback).
 function _getMasterHpp(ss, namaProduk) {
@@ -1644,7 +1690,7 @@ function getProdukList(token, cabangFilter) {
     }
 
     var ss = getSpreadsheet();
-    var sheet = _ensureProdukHppColumn(ss);
+    var sheet = _ensureProdukDiscountColumns(_ensureProdukHppColumn(ss));
     if (!sheet) return { status: 'error', message: "Sheet Produk tidak ditemukan" };
 
     var values = sheet.getDataRange().getValues();
@@ -1659,6 +1705,7 @@ function getProdukList(token, cabangFilter) {
     }
 
     var idxId = 0, idxNama = 1, idxStok = 2, idxHarga = 3, idxHpp = -1;
+    var idxDiskonAktif = -1, idxTipeDiskon = -1, idxNilaiDiskon = -1;
     for (var hi = 0; hi < header.length; hi++) {
       var hLow = header[hi].toLowerCase();
       if (hLow === 'id produk' || hLow === 'idproduk' || hLow === 'id_produk' || hLow === 'id') idxId = hi;
@@ -1666,6 +1713,9 @@ function getProdukList(token, cabangFilter) {
       if (hLow === 'stok' || hLow === 'stock' || hLow === 'qty' || hLow === 'jumlah') idxStok = hi;
       if (hLow === 'harga') idxHarga = hi;
       if (hLow === 'hpp') idxHpp = hi;
+      if (hLow === 'diskon aktif') idxDiskonAktif = hi;
+      if (hLow === 'tipe diskon') idxTipeDiskon = hi;
+      if (hLow === 'nilai diskon') idxNilaiDiskon = hi;
     }
 
     // Filter cabang opsional (hanya bila sheet Produk punya kolom Cabang).
@@ -1688,7 +1738,10 @@ function getProdukList(token, cabangFilter) {
         namaProduk: String(row[idxNama] || '').trim(),
         stok: _num(row[idxStok]),
         hpp: idxHpp !== -1 ? _num(row[idxHpp]) : 0,
-        harga: _num(row[idxHarga])
+        harga: _num(row[idxHarga]),
+        diskonAktif: idxDiskonAktif !== -1 && _diskonAktif(row[idxDiskonAktif]),
+        tipeDiskon: idxTipeDiskon !== -1 ? String(row[idxTipeDiskon] || '').trim().toUpperCase() : '',
+        nilaiDiskon: idxNilaiDiskon !== -1 ? _num(row[idxNilaiDiskon]) : 0
       });
     }
 
@@ -1734,18 +1787,42 @@ function createProduk(token, payload) {
     if (isNaN(hpp) || hpp < 0) return { status: 'error', message: 'HPP harus angka >= 0' };
 
     var ss = getSpreadsheet();
-    var sheet = _ensureProdukHppColumn(ss);
+    var sheet = _ensureProdukDiscountColumns(_ensureProdukHppColumn(ss));
     if (!sheet) return { status: 'error', message: "Sheet Produk tidak ditemukan" };
 
     var values = sheet.getDataRange().getValues();
+    var header = values.length ? values[0].map(function (h) { return String(h || '').trim(); }) : [];
+    var idxId = _idxProdukHeader(header, ['ID Produk', 'id', 'id_produk'], 0);
+    var idxNama = _idxProdukHeader(header, ['Nama Produk', 'nama'], 1);
+    var idxStok = _idxProdukHeader(header, ['Stok', 'stock', 'qty'], 2);
+    var idxHarga = _idxProdukHeader(header, ['Harga'], 3);
+    var idxHpp = _idxProdukHeader(header, ['HPP'], -1);
+    var idxDiskonAktif = _idxProdukHeader(header, ['Diskon Aktif'], -1);
+    var idxTipeDiskon = _idxProdukHeader(header, ['Tipe Diskon'], -1);
+    var idxNilaiDiskon = _idxProdukHeader(header, ['Nilai Diskon'], -1);
     for (var i = 1; i < values.length; i++) {
-      var rowId = String(values[i][0] || '').trim();
+      var rowId = String(values[i][idxId] || '').trim();
       if (rowId && rowId === idProduk) {
         return { status: 'error', message: 'ID Produk sudah ada' };
       }
     }
 
-    sheet.appendRow([idProduk, namaProduk, stok, harga, hpp > 0 ? hpp : '']);
+    var diskonAktif = _diskonAktif(payload.diskonAktif);
+    var tipeDiskon = String(payload.tipeDiskon || '').trim().toUpperCase();
+    var nilaiDiskon = Number(payload.nilaiDiskon || 0);
+    var pesanDiskon = _validasiDiskonProduk(diskonAktif, tipeDiskon, nilaiDiskon, harga);
+    if (pesanDiskon) return { status: 'error', message: pesanDiskon };
+
+    var newRow = new Array(header.length).fill('');
+    newRow[idxId] = idProduk;
+    newRow[idxNama] = namaProduk;
+    newRow[idxStok] = stok;
+    newRow[idxHarga] = harga;
+    if (idxHpp !== -1) newRow[idxHpp] = hpp > 0 ? hpp : '';
+    newRow[idxDiskonAktif] = diskonAktif;
+    newRow[idxTipeDiskon] = tipeDiskon;
+    newRow[idxNilaiDiskon] = isFinite(nilaiDiskon) ? nilaiDiskon : 0;
+    sheet.appendRow(newRow);
     _invalidateProdukCache();
     return { status: 'success', message: 'Produk berhasil ditambahkan' };
   });
@@ -1770,7 +1847,7 @@ function updateProduk(token, idProduk, payload) {
     if (hpp !== null && (isNaN(hpp) || hpp < 0)) return { status: 'error', message: 'HPP harus angka >= 0' };
 
     var ss = getSpreadsheet();
-    var sheet = ss.getSheetByName('Produk');
+    var sheet = _ensureProdukDiscountColumns(ss.getSheetByName('Produk'));
     if (!sheet) return { status: 'error', message: "Sheet Produk tidak ditemukan" };
 
     var values = sheet.getDataRange().getValues();
@@ -1783,13 +1860,17 @@ function updateProduk(token, idProduk, payload) {
       header.push(String(values[0][h] || '').trim());
     }
 
-    var idxId = 0, idxNama = 1, idxStok = 2, idxHarga = 3, idxHpp = header.indexOf('hpp');
+    var idxId = _idxProdukHeader(header, ['ID Produk', 'id', 'id_produk'], 0);
+    var idxNama = _idxProdukHeader(header, ['Nama Produk', 'nama'], 1);
+    var idxStok = _idxProdukHeader(header, ['Stok', 'stock', 'qty'], 2);
+    var idxHarga = _idxProdukHeader(header, ['Harga'], 3);
+    var idxHpp = _idxProdukHeader(header, ['HPP'], -1);
+    var idxDiskonAktif = _idxProdukHeader(header, ['Diskon Aktif'], -1);
+    var idxTipeDiskon = _idxProdukHeader(header, ['Tipe Diskon'], -1);
+    var idxNilaiDiskon = _idxProdukHeader(header, ['Nilai Diskon'], -1);
     for (var hi = 0; hi < header.length; hi++) {
       var hLow = header[hi].toLowerCase();
-      if (hLow === 'id produk' || hLow === 'idproduk' || hLow === 'id_produk' || hLow === 'id') idxId = hi;
-      if (hLow === 'nama produk' || hLow === 'namaproduk' || hLow === 'nama_produk' || hLow === 'nama') idxNama = hi;
-      if (hLow === 'stok' || hLow === 'stock' || hLow === 'qty' || hLow === 'jumlah') idxStok = hi;
-      if (hLow === 'harga') idxHarga = hi;
+      if (hLow === 'jumlah') idxStok = hi;
     }
 
     for (var i = 1; i < values.length; i++) {
@@ -1801,6 +1882,17 @@ function updateProduk(token, idProduk, payload) {
         var nextStok = stok !== null ? stok : Number(values[i][idxStok] || 0);
         var nextHarga = harga !== null ? harga : Number(values[i][idxHarga] || 0);
         var nextHpp = hpp !== null ? hpp : (idxHpp !== -1 ? Number(values[i][idxHpp] || 0) : 0);
+        var nextDiskonAktif = payload.diskonAktif !== undefined
+          ? _diskonAktif(payload.diskonAktif)
+          : _diskonAktif(values[i][idxDiskonAktif]);
+        var nextTipeDiskon = payload.tipeDiskon !== undefined
+          ? String(payload.tipeDiskon || '').trim().toUpperCase()
+          : String(values[i][idxTipeDiskon] || '').trim().toUpperCase();
+        var nextNilaiDiskon = payload.nilaiDiskon !== undefined
+          ? Number(payload.nilaiDiskon || 0)
+          : Number(values[i][idxNilaiDiskon] || 0);
+        var pesanDiskon = _validasiDiskonProduk(nextDiskonAktif, nextTipeDiskon, nextNilaiDiskon, nextHarga);
+        if (pesanDiskon) return { status: 'error', message: pesanDiskon };
 
         // Tulis semua kolom yang tersentuh dalam SATU setValues (round-trip minimal)
         var touched = [
@@ -1810,6 +1902,9 @@ function updateProduk(token, idProduk, payload) {
           { idx: idxHarga, val: nextHarga }
         ];
         if (idxHpp !== -1) touched.push({ idx: idxHpp, val: nextHpp > 0 ? nextHpp : '' });
+        if (payload.diskonAktif !== undefined) touched.push({ idx: idxDiskonAktif, val: nextDiskonAktif });
+        if (payload.tipeDiskon !== undefined) touched.push({ idx: idxTipeDiskon, val: nextTipeDiskon });
+        if (payload.nilaiDiskon !== undefined) touched.push({ idx: idxNilaiDiskon, val: isFinite(nextNilaiDiskon) ? nextNilaiDiskon : 0 });
         var colMin = Math.min.apply(null, touched.map(function (t) { return t.idx; }));
         var colMax = Math.max.apply(null, touched.map(function (t) { return t.idx; }));
         var rowVals = values[i].slice(colMin, colMax + 1);
