@@ -19,6 +19,7 @@ const diSini = path.dirname(fileURLToPath(import.meta.url));
 const lengkap = process.argv.includes('--lengkap');
 
 const CEK = [
+  { nama: 'diskon-produk',        file: 'diskon-produk.test.mjs',        soal: 'konfigurasi diskon produk dan preview harga akhir di dashboard' },
   { nama: 'add-penjualan',        file: 'add-penjualan.test.mjs',        soal: 'addPenjualan: baris tersimpan, HPP, qty 0 ditolak (Code.gs:960)' },
   { nama: 'pos-adapter',          file: 'pos-adapter.test.mjs',          soal: 'adapter POS->v2: deteksi, konversi, peta kanonik nama' },
   { nama: 'pos-laporan',          file: 'pos-laporan.test.mjs',          soal: 'laporan membaca baris v2 + gaya-POS dengan benar' },

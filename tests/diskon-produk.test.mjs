@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { targetGas } from './lib/jalur.mjs';
+import { targetGasDanHtml } from './lib/jalur.mjs';
+
+const { gas: gasPath, html: htmlPath } = targetGasDanHtml();
 
 const rows = [
   ['ID Produk', 'Nama Produk', 'Stok', 'Harga', 'HPP'],
@@ -52,7 +54,7 @@ function createSheet(initialRows) {
 const produk = createSheet(rows);
 const context = { Logger: { log() {} } };
 vm.createContext(context);
-vm.runInContext(fs.readFileSync(targetGas(), 'utf8'), context, { filename: 'Code.gs' });
+vm.runInContext(fs.readFileSync(gasPath, 'utf8'), context, { filename: 'Code.gs' });
 context._verifyToken = () => ({ r: 'SUPER_ADMIN', c: '' });
 context._guardToken = (callback) => callback();
 context._cabangEfektif = () => '';
@@ -117,6 +119,35 @@ test('CRUD menolak diskon aktif yang melampaui batas', () => {
     diskonAktif: true, tipeDiskon: 'NOMINAL', nilaiDiskon: 15001, harga: 15000
   });
   equal(nominal.status, 'error', 'nominal melebihi harga ditolak');
+});
+
+test('preview dashboard menghitung diskon persen dan nominal untuk harga akhir', () => {
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  const start = html.indexOf('    function hitungDiskonProduk(');
+  const end = html.indexOf('    function updatePreviewDiskonProduk(', start);
+  if (start === -1 || end === -1) throw new Error('helper hitung diskon tidak ditemukan');
+  const helper = html.slice(start, end);
+  const ui = {};
+  vm.createContext(ui);
+  vm.runInContext(helper, ui, { filename: 'DashboardStandalone.html' });
+
+  const percent = ui.hitungDiskonProduk(15000, true, 'PERSEN', 15);
+  equal(percent.potongan, 2250, 'potongan persen');
+  equal(percent.hargaAkhir, 12750, 'harga akhir persen');
+
+  const nominal = ui.hitungDiskonProduk(15000, true, 'NOMINAL', 2000);
+  equal(nominal.potongan, 2000, 'potongan nominal');
+  equal(nominal.hargaAkhir, 13000, 'harga akhir nominal');
+  equal(ui.hitungDiskonProduk(15000, false, 'PERSEN', 15).hargaAkhir, 15000, 'harga diskon nonaktif');
+  equal(ui.hitungDiskonProduk(15000, true, 'PERSEN', 100).hargaAkhir, 0, 'diskon 100 persen');
+  equal(ui.hitungDiskonProduk(100, true, 'PERSEN', 12.5).potongan, 13, 'pembulatan potongan ke rupiah');
+  equal(ui.hitungDiskonProduk(100, true, 'NOMINAL', 150).hargaAkhir, 0, 'harga akhir tidak negatif');
+
+  if (!html.includes('id="prodDiskonPreview"') ||
+      !html.includes('Harga Setelah Diskon') ||
+      !html.includes("runSafely('bindPreviewDiskonProduk', bindPreviewDiskonProduk)")) {
+    throw new Error('preview konfigurasi atau harga hasil belum terhubung ke UI');
+  }
 });
 
 console.log('\n' + passed + ' lulus, ' + failures.length + ' gagal');

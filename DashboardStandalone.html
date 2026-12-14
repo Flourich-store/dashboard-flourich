@@ -5235,7 +5235,7 @@
   <div id="modalProduk" class="modal" aria-hidden="true">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 style="color:var(--green);font-size:16px;"><i class="fa-solid fa-box"></i> Kelola Produk</h2>
+        <h2 style="color:var(--green);font-size:16px;"><i class="fa-solid fa-box"></i> Kelola Produk &amp; Diskon</h2>
         <button class="modal-close" type="button" onclick="closeModal('modalProduk')">&times;</button>
       </div>
       <div class="card" style="margin-top:0;">
@@ -5265,7 +5265,7 @@
         </div>
         <div class="filter-row">
           <div class="filter-group">
-            <label>Diskon POS</label>
+            <label>Konfigurasi Diskon</label>
             <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
               <input type="checkbox" id="prodDiskonAktifInp">
               Aktifkan diskon untuk produk ini
@@ -5283,8 +5283,11 @@
             <input type="number" id="prodNilaiDiskonInp" min="0" step="1" placeholder="0">
           </div>
         </div>
-        <div class="muted" style="font-size:12px;margin-top:-6px;">
-          Diskon aktif otomatis diterapkan saat kasir menjual produk di POS.
+        <div id="prodDiskonPreview" class="muted" aria-live="polite" style="font-size:13px;margin-top:-6px;">
+          Masukkan harga jual untuk melihat perkiraan harga setelah diskon.
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px;">
+          Preview ini untuk konfigurasi; belum mengubah harga transaksi di POS.
         </div>
         <div class="btn-bar" style="grid-template-columns: 1fr 1fr; margin-top:15px;">
           <button class="btn-primary btn" onclick="aksiCreateProduk()"><i class="fa-solid fa-plus"></i>&nbsp;Tambah Baru</button>
@@ -5302,13 +5305,14 @@
               <th>Stok</th>
               <th>HPP</th>
               <th>Harga</th>
-              <th>Diskon POS</th>
+              <th>Diskon</th>
+              <th>Harga Setelah Diskon</th>
               <th>Aksi</th>
             </tr>
           </thead>
           <tbody id="modalProdukTbody">
             <tr>
-              <td colspan="7" class="loading-text">Memuat...</td>
+              <td colspan="8" class="loading-text">Memuat...</td>
             </tr>
           </tbody>
         </table>
@@ -6473,6 +6477,7 @@
       document.getElementById('prodDiskonAktifInp').checked = produk.diskonAktif === true;
       document.getElementById('prodTipeDiskonInp').value = produk.tipeDiskon || 'PERSEN';
       document.getElementById('prodNilaiDiskonInp').value = produk.nilaiDiskon || '';
+      updatePreviewDiskonProduk();
 
       idInp.disabled = true;
       document.getElementById('btnSimpanEdit').style.display = 'inline-flex';
@@ -7920,7 +7925,7 @@
           updateProdukDatalist(cachedProduk);
           if (!terapkanNilaiStok(res)) loadNilaiStok();
         } else {
-          document.getElementById('modalProdukTbody').innerHTML = '<tr><td colspan="7" class="empty-text">Gagal memuat produk</td></tr>';
+          document.getElementById('modalProdukTbody').innerHTML = '<tr><td colspan="8" class="empty-text">Gagal memuat produk</td></tr>';
         }
       }, function () {
         // onComplete: jika request ter-dedup (load awal masih berjalan saat
@@ -7948,7 +7953,7 @@
 
       const canModify = getRole() === 'SUPER_ADMIN';
       if (!products || products.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-text">Tidak ada produk. Tambahkan produk pertama Anda di form atas.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-text">Tidak ada produk. Tambahkan produk pertama Anda di form atas.</td></tr>';
         return;
       }
 
@@ -7960,6 +7965,7 @@
             ? Number(p.nilaiDiskon || 0) + '%'
             : formatIDR(p.nilaiDiskon || 0))
           : '<span class="muted">\u2014</span>';
+        const hasilDiskon = hitungDiskonProduk(p.harga, p.diskonAktif, p.tipeDiskon, p.nilaiDiskon);
         const aksi = canModify
           ? '<button class="btn-edit" data-id="' + escapeHtml(id) + '">Edit</button>' +
             '<button class="btn-danger" data-id="' + escapeHtml(id) + '">Hapus</button>'
@@ -7971,6 +7977,7 @@
           '<td>' + (Number(p.hpp || 0) > 0 ? formatIDR(p.hpp) : '<span class="muted">\u2014</span>') + '</td>' +
           '<td>' + formatIDR(p.harga || 0) + '</td>' +
           '<td>' + (p.diskonAktif ? escapeHtml(diskon) : diskon) + '</td>' +
+          '<td>' + formatIDR(hasilDiskon.hargaAkhir) + '</td>' +
           '<td>' + aksi + '</td>' +
           '</tr>';
       }).join('');
@@ -8083,9 +8090,49 @@
       document.getElementById('prodDiskonAktifInp').checked = false;
       document.getElementById('prodTipeDiskonInp').value = 'PERSEN';
       document.getElementById('prodNilaiDiskonInp').value = '';
+      updatePreviewDiskonProduk();
       idInp.disabled = false;
       var btnEdit = document.getElementById('btnSimpanEdit');
       if (btnEdit) btnEdit.style.display = 'none';
+    }
+
+    function hitungDiskonProduk(harga, aktif, tipe, nilai) {
+      var hargaDasar = Number(harga);
+      if (!isFinite(hargaDasar) || hargaDasar < 0) hargaDasar = 0;
+      var nilaiDiskon = Number(nilai);
+      if (!isFinite(nilaiDiskon) || nilaiDiskon < 0) nilaiDiskon = 0;
+      var potongan = 0;
+      if (aktif && tipe === 'PERSEN') potongan = Math.round(hargaDasar * nilaiDiskon / 100);
+      else if (aktif && tipe === 'NOMINAL') potongan = nilaiDiskon;
+      potongan = Math.min(hargaDasar, Math.max(0, potongan));
+      return { potongan: potongan, hargaAkhir: hargaDasar - potongan };
+    }
+
+    function updatePreviewDiskonProduk() {
+      var preview = document.getElementById('prodDiskonPreview');
+      var hargaInput = document.getElementById('prodHargaInp');
+      if (!preview || !hargaInput) return;
+      if (!hargaInput.value || !isFinite(Number(hargaInput.value)) || Number(hargaInput.value) < 0) {
+        preview.textContent = 'Masukkan harga jual untuk melihat perkiraan harga setelah diskon.';
+        return;
+      }
+      var hasil = hitungDiskonProduk(
+        hargaInput.value,
+        document.getElementById('prodDiskonAktifInp').checked,
+        document.getElementById('prodTipeDiskonInp').value,
+        document.getElementById('prodNilaiDiskonInp').value
+      );
+      preview.textContent = (hasil.potongan > 0 ? 'Potongan ' + formatIDR(hasil.potongan) + ' | ' : '') +
+        'Harga setelah diskon: ' + formatIDR(hasil.hargaAkhir);
+    }
+
+    function bindPreviewDiskonProduk() {
+      ['prodHargaInp', 'prodDiskonAktifInp', 'prodTipeDiskonInp', 'prodNilaiDiskonInp'].forEach(function (id) {
+        var input = document.getElementById(id);
+        if (input) input.addEventListener('input', updatePreviewDiskonProduk);
+        if (input) input.addEventListener('change', updatePreviewDiskonProduk);
+      });
+      updatePreviewDiskonProduk();
     }
 
     // ============================================================
@@ -8856,6 +8903,7 @@
     document.addEventListener('DOMContentLoaded', function () {
       runSafely('preloadCharts', preloadCharts);
       runSafely('initPenjualanCalc', initPenjualanCalc);
+      runSafely('bindPreviewDiskonProduk', bindPreviewDiskonProduk);
       runSafely('bindStockFilter', bindStockFilter);
       runSafely('bindSidebarNavigation', bindSidebarNavigation);
       runSafely('bindBottomNav', bindBottomNav);
