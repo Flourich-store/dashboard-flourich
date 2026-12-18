@@ -19,7 +19,7 @@ Atau per berkas, mis. `node tests/p2-nilai-stok.test.mjs`.
 
 | Berkas | Yang dijaga |
 | --- | --- |
-| `diskon-produk.test.mjs` | Simpan/edit konfigurasi diskon produk, validasi batas, dan hitung preview harga akhir persen/nominal di dashboard |
+| `diskon-produk.test.mjs` | Simpan/edit konfigurasi diskon di modul terpisah, pastikan update diskon tidak mengubah data utama produk, validasi batas, dan preview harga akhir |
 | `add-penjualan.test.mjs` | `addPenjualan`: jumlah baris tersimpan, perhitungan HPP, ID transaksi, dan qty 0 ditolak (bukan dibalik jadi 1) |
 | `pos-adapter.test.mjs` | Adapter POS→v2: deteksi baris gaya-POS, konversi 13 kolom, peta kanonik nama (Semangci→Semangka Leci), idempoten, HPP master vs katalog |
 | `pos-laporan.test.mjs` | `getReportByDateRange` membaca baris v2 + baris gaya-POS belumlah terkonversi: omset, laba (HPP via kunci kanonik), qty, metode kosong, chart |

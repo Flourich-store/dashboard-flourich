@@ -90,9 +90,9 @@ test('createProduk menyimpan konfigurasi persen dan getProdukList meneruskannya'
   equal(product.nilaiDiskon, 15, 'nilai diskon');
 });
 
-test('updateProduk menyimpan diskon nominal dan menonaktifkannya tanpa kehilangan konfigurasi', () => {
+test('updateProduk menyimpan diskon parsial tanpa mengubah data utama produk', () => {
   const updated = context.updateProduk('token', 'P1', {
-    diskonAktif: true, tipeDiskon: 'NOMINAL', nilaiDiskon: 2000, harga: 15000
+    diskonAktif: true, tipeDiskon: 'NOMINAL', nilaiDiskon: 2000
   });
   equal(updated.status, 'success', 'update status');
   let listed = context.getProdukList('token', '');
@@ -100,6 +100,9 @@ test('updateProduk menyimpan diskon nominal dan menonaktifkannya tanpa kehilanga
   equal(product.diskonAktif, true, 'status diskon');
   equal(product.tipeDiskon, 'NOMINAL', 'tipe diskon');
   equal(product.nilaiDiskon, 2000, 'nilai diskon');
+  equal(product.stok, 12, 'stok produk tidak berubah');
+  equal(product.hpp, 8000, 'HPP produk tidak berubah');
+  equal(product.harga, 15000, 'harga produk tidak berubah');
 
   context.updateProduk('token', 'P1', { diskonAktif: false });
   listed = context.getProdukList('token', '');
@@ -121,10 +124,10 @@ test('CRUD menolak diskon aktif yang melampaui batas', () => {
   equal(nominal.status, 'error', 'nominal melebihi harga ditolak');
 });
 
-test('preview dashboard menghitung diskon persen dan nominal untuk harga akhir', () => {
+test('modul konfigurasi diskon terpisah dari CRUD produk dan tetap memiliki preview', () => {
   const html = fs.readFileSync(htmlPath, 'utf8');
   const start = html.indexOf('    function hitungDiskonProduk(');
-  const end = html.indexOf('    function updatePreviewDiskonProduk(', start);
+  const end = html.indexOf('    function bukaKonfigurasiDiskon(', start);
   if (start === -1 || end === -1) throw new Error('helper hitung diskon tidak ditemukan');
   const helper = html.slice(start, end);
   const ui = {};
@@ -143,10 +146,31 @@ test('preview dashboard menghitung diskon persen dan nominal untuk harga akhir',
   equal(ui.hitungDiskonProduk(100, true, 'PERSEN', 12.5).potongan, 13, 'pembulatan potongan ke rupiah');
   equal(ui.hitungDiskonProduk(100, true, 'NOMINAL', 150).hargaAkhir, 0, 'harga akhir tidak negatif');
 
-  if (!html.includes('id="prodDiskonPreview"') ||
+  const modalProdukStart = html.indexOf('<div id="modalProduk"');
+  const modalDiskonStart = html.indexOf('<div id="modalKonfigurasiDiskon"');
+  const modalProduk = html.slice(modalProdukStart, modalDiskonStart);
+  const crudStart = html.indexOf('    function aksiCreateProduk()');
+  const crudEnd = html.indexOf('    function aksiDeleteProduk(', crudStart);
+  const productCrud = html.slice(crudStart, crudEnd);
+  const saveStart = html.indexOf('    function simpanKonfigurasiDiskon()');
+  const saveEnd = html.indexOf('    function bindPreviewKonfigurasiDiskon(', saveStart);
+  const saveFunction = html.slice(saveStart, saveEnd);
+
+  if (!html.includes('id="section-diskon"') ||
+      !html.includes('id="konfigurasiDiskonTbody"') ||
+      !html.includes('id="diskonPreview"') ||
       !html.includes('Harga Setelah Diskon') ||
-      !html.includes("runSafely('bindPreviewDiskonProduk', bindPreviewDiskonProduk)")) {
-    throw new Error('preview konfigurasi atau harga hasil belum terhubung ke UI');
+      !html.includes("runSafely('bindPreviewKonfigurasiDiskon', bindPreviewKonfigurasiDiskon)") ||
+      /prodDiskon|prodTipeDiskon|prodNilaiDiskon/.test(html) ||
+      /diskonAktif|tipeDiskon|nilaiDiskon/.test(modalProduk) ||
+      /diskonAktif|tipeDiskon|nilaiDiskon/.test(productCrud) ||
+      !saveFunction.includes("getRole() !== 'SUPER_ADMIN'") ||
+      !saveFunction.includes("safeGoogleRun('updateProduk'") ||
+      !saveFunction.includes('diskonAktif: aktif') ||
+      !saveFunction.includes('tipeDiskon: tipe') ||
+      !saveFunction.includes('nilaiDiskon: nilai') ||
+      /harga\s*:/.test(saveFunction)) {
+    throw new Error('UI diskon belum terpisah atau update tidak terbatas pada konfigurasi diskon');
   }
 });
 
