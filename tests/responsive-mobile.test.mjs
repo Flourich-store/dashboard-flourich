@@ -134,20 +134,45 @@ check(
     : 'TIDAK ADA .user-badge span/#lblUserEmail { text-overflow: ellipsis } -> username terpotong keras tanpa "..."'
 );
 
-// --- Navigasi mobile: hamburger membuka drawer, bukan bottom navigation -----
+// --- Navigasi mobile: hamburger membuka drawer -------------------------------
 const mobileDrawer = medias.find((b) =>
   /max-width:\s*768px/i.test(b.cond) &&
   /\.mobile-menu-btn\s*\{[^}]*display:\s*inline-flex/i.test(b.body) &&
   /\.sidebar\.open\s*\{[^}]*transform:\s*translateX\(0\)/i.test(b.body) &&
-  /\.bottom-nav\s*\{\s*display:\s*none\s*!important/i.test(b.body)
+  /\.sidebar-overlay\.show\s*\{\s*display:\s*block\s*!important/i.test(b.body)
 );
 check(
   'NAV-1',
-  'Navigasi mobile memakai hamburger drawer dan menyembunyikan bottom navigation',
-  Boolean(mobileDrawer),
+  'Navigasi mobile memakai hamburger drawer dengan backdrop',
+  Boolean(mobileDrawer) && !/<nav\b[^>]*id="bottomNav"/i.test(html),
   mobileDrawer
-    ? `ditemukan pada @media ${mobileDrawer.cond}`
-    : 'aturan hamburger drawer/bottom navigation tidak lengkap'
+    ? `ditemukan pada @media ${mobileDrawer.cond}; bottom navigation lama ${/<nav\b[^>]*id="bottomNav"/i.test(html) ? 'masih ada' : 'sudah dihapus'}`
+    : 'aturan hamburger drawer/backdrop tidak lengkap'
+);
+
+check(
+  'NAV-2',
+  'Drawer tertutup tidak masuk urutan fokus dan dapat ditutup dengan Escape',
+  /function syncSidebarAccessibility\(\)[\s\S]*?sidebar\.setAttribute\('aria-hidden', isOpen \? 'false' : 'true'\)/.test(html) &&
+    /sidebar\.toggleAttribute\('inert', !isOpen\)/.test(html) &&
+    /sidebar\.removeAttribute\('inert'\)/.test(html) &&
+    /sidebar\.toggleAttribute\('inert', isOpen\)/.test(html) &&
+    /event\.key === 'Escape'[\s\S]{0,180}toggleSidebar\(\)/.test(html),
+  'drawer harus memperbarui status aksesibilitas dan merespons Escape'
+);
+
+const finalMobileLayout = medias.filter((b) => /max-width:\s*768px/i.test(b.cond)).at(-1);
+check(
+  'NAV-3',
+  'Header mobile memberi ruang tersendiri untuk hamburger',
+  Boolean(finalMobileLayout &&
+    /\.app-header\s*\{[^}]*flex-direction:\s*column/i.test(finalMobileLayout.body) &&
+    /\.brand-wrapper\s*\{[^}]*width:\s*100%/i.test(finalMobileLayout.body) &&
+    /\.header-info\s*\{[^}]*flex:\s*0\s+0\s+auto/i.test(finalMobileLayout.body) &&
+    /\.header-info\s*>\s*\.user-badge\s*\{[^}]*flex:\s*1\s+1\s+100%/i.test(finalMobileLayout.body)),
+  finalMobileLayout
+    ? `aturan header terpisah dari baris tombol ada pada @media ${finalMobileLayout.cond}`
+    : 'aturan header mobile final tidak ditemukan'
 );
 
 // --- laporan -----------------------------------------------------------------

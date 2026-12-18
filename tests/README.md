@@ -29,7 +29,7 @@ Atau per berkas, mis. `node tests/p2-nilai-stok.test.mjs`.
 | `perf-p1.test.mjs` | Invarian performa klien: satu panggilan `getProdukList` per muat tab Produk, tidak ada panggilan `getNilaiStok` susulan,respons basi dikenali |
 | `mutasi-perf12.mjs` | Uji mutasi: assertion `perf-p1` benar-benar menangkap pelanggaran, bukan hanya lulus diam-diam |
 | `login-theme.test.mjs` | Kartu login memakai token warna tema terang/gelap, bukan warna hardcoded |
-| `responsive-mobile.test.mjs` | Tata letak layar kecil (tabel, modal, tombol) |
+| `responsive-mobile.test.mjs` | Tata letak layar kecil, hamburger drawer, backdrop, aksesibilitas dan navigasi keyboard |
 | `cek-statis.mjs` | Sintaks tiap blok `<script>` di HTML + daftar nama fungsi yang dipanggil tapi tanpa deklarasi |
 | `sapaan-komentar.mjs` | Kode yang tertelan baris komentar (`Code.gs` dan `DashboardStandalone.html`) |
 | `sapaan-identitas.mjs` | Identifier yang dipakai tanpa dideklarasikan -> `ReferenceError` (hanya berkas `.gs`/`.js`) |

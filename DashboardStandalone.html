@@ -141,7 +141,6 @@
     /* Komponen yang selalu berada di panel gelap (meski tema light):
        ring emerald terang agar kontras tetap tinggi */
     .nav-item:focus-visible,
-    .bnav-item:focus-visible,
     .sidebar-collapse-btn:focus-visible,
     .mobile-menu-btn:focus-visible,
     .hero-presets .chip:focus-visible,
@@ -2553,9 +2552,8 @@
 
     @media (max-width: 768px) {
       /* CONTAINER-SCROLL: di dalam iframe lintas-domain (github.io -> GAS ->
-         sandbox Google), body-scroll sering mati di iOS/Android — gesture
-         jatuh ke halaman luar yang overflow:hidden. Pindahkan scroll ke
-         .app-shell (tinggi tetap + momentum touch) agar scroll selalu jalan. */
+         sandbox Google), body-scroll sering mati di iOS/Android. Pindahkan
+         scroll ke .app-shell agar scroll selalu jalan. */
       html, body {
         height: 100% !important;
         max-height: 100dvh !important;
@@ -2566,9 +2564,7 @@
       }
 
       .app-shell {
-        /* TANPA display:flex !important di sini: inline style="display:none"
-           dari JS (halaman login) harus tetap menang agar header/bottom-nav
-           tidak bocor ke halaman login. Flex diambil dari rule base. */
+        /* Inline display:none dari JS harus tetap menang di halaman login. */
         height: 100dvh !important;
         max-height: 100dvh !important;
         overflow-y: auto !important;
@@ -2606,56 +2602,8 @@
         display: none !important;
       }
 
-      /* Sidebar samping digantikan bottom navigation di mobile */
-      .hide-on-desktop { display: none !important; }
-      .sidebar { display: none !important; }
-      .sidebar-overlay { display: none !important; }
-
-      /* Ruang untuk bottom nav agar konten terbawah tidak tertutup */
-      .main-panel, main, .container { padding-bottom: 80px !important; }
-      .toast { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
-
-      /* Bottom nav melayang di dasar layar secara permanen (fixed bottom) + safe-area support */
-      .bottom-nav {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        z-index: 9999 !important;
-        display: flex !important;
-        gap: 2px;
-        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-        padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
-        background-color: var(--bg-surface) !important;
-        backdrop-filter: blur(16px) saturate(140%);
-        -webkit-backdrop-filter: blur(16px) saturate(140%);
-        border-top: 1px solid var(--border-color) !important;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2) !important;
-        animation: bnav-in 0.35s ease;
-        transition: background-color 0.3s ease, border-color 0.3s ease;
-      }
-
-      /* Ekstensi latar belakang menutupi area gestur OS di bawah bottom:0 secara sempurna */
-      .bottom-nav::after {
-        content: '';
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        height: 100px;
-        background-color: var(--bg-surface) !important;
-        pointer-events: none;
-      }
-
-      @keyframes bnav-in {
-        from { transform: translateY(100%); }
-        to { transform: translateY(0); }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .bottom-nav { animation: none; }
-      }
+      .main-panel, main, .container { padding-bottom: 20px !important; }
+      .toast { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 
       /* Hormati preferensi pengguna yang mematikan animasi (juga global di bawah) */
       @media (prefers-reduced-motion: reduce) {
@@ -2663,38 +2611,8 @@
         .content-section.active { animation: none; }
       }
 
-      .bnav-item {
-        position: relative;
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 3px;
-        background: transparent;
-        border: 0;
-        cursor: pointer;
-        padding: 7px 2px 6px;
-        border-radius: 12px;
-        font-family: inherit;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        color: var(--text-secondary);
-        transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
-      }
-
-      .bnav-item i {
-        font-size: 17px;
-        line-height: 1;
-      }
-
-      /* Layar sangat kecil (iPhone SE/Android mini): label sedikit diperkecil
-         agar 6 menu tetap satu baris tanpa wrap; touch target tetap >=44px */
+      /* Chip tren tetap dapat dijangkau di layar sangat kecil. */
       @media (max-width: 360px) {
-        .bnav-item { font-size: 9px; padding: 6px 1px 5px; min-height: 44px; }
-        .bnav-item i { font-size: 15px; }
-
         /* BUG-2: .tchip dipaksa padding 12px 16px untuk target sentuh 44px,
            membuat 3 chip (Semua/Cash/QRIS) selebar 215px sedangkan tempatnya
            hanya 186px di layar 320px -> 29px chip terpotong. Bagi rata. */
@@ -2709,26 +2627,6 @@
            ubah & hapus produk" 19px. Biarkan membungkus; tingginya tile
            bertambah sedikit dan teks tetap terbaca. */
         .quick-sub { white-space: normal; overflow: visible; }
-      }
-
-      .bnav-item:active { transform: scale(0.94); }
-
-      .bnav-item.active {
-        color: #34d399;
-        background: linear-gradient(180deg, rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.05));
-      }
-
-      .bnav-item.active::before {
-        content: '';
-        position: absolute;
-        top: -8px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 22px;
-        height: 3px;
-        border-radius: 0 0 4px 4px;
-        background: var(--accent, #10b981);
-        box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
       }
 
       .hero { padding: 20px 16px 18px; }
@@ -4665,16 +4563,6 @@
       </nav>
     </aside>
 
-    <!-- Bottom Navigation (mobile <=768px) -->
-    <nav id="bottomNav" class="bottom-nav" aria-label="Navigasi utama">
-      <button class="bnav-item active" type="button" data-target="section-overview"><i class="fa-solid fa-chart-column"></i><span>Overview</span></button>
-      <button class="bnav-item" type="button" data-target="section-chart"><i class="fa-solid fa-chart-pie"></i><span>Grafik</span></button>
-      <button class="bnav-item" type="button" data-target="section-pencatatan-keuangan"><i class="fa-solid fa-book-open"></i><span>Keuangan</span></button>
-      <button class="bnav-item" type="button" data-target="section-penjualan"><i class="fa-solid fa-table"></i><span>Penjualan</span></button>
-      <button class="bnav-item" type="button" data-target="section-produk"><i class="fa-solid fa-box"></i><span>Produk</span></button>
-      <button class="bnav-item" type="button" data-target="section-bahan"><i class="fa-solid fa-flask"></i><span>Bahan</span></button>
-    </nav>
-
     <div class="main-panel">
       <header class="app-header" id="mainHeader" style="display: flex;">
         <div class="brand-wrapper">
@@ -5645,14 +5533,15 @@
       .container { padding-bottom: 20px !important; }
       .toast { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
       .app-header {
-        flex-direction: row;
-        align-items: center;
-        min-height: 66px;
+        flex-direction: column;
+        align-items: stretch;
         padding: 9px 12px;
         border-radius: 0 0 16px 16px;
         box-shadow: var(--shadow-sm) !important;
       }
       .brand-wrapper {
+        flex: 0 0 auto;
+        width: 100%;
         flex-wrap: nowrap;
         justify-content: flex-start;
         gap: 9px;
@@ -5661,17 +5550,18 @@
       .brand-wrapper .logo-left { height: 38px; max-width: 34vw; }
       .brand-wrapper .live-badge { display: none; }
       .header-info {
-        width: auto;
-        flex: 1;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
+        width: 100%;
+        flex: 0 0 auto;
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: space-between;
         border: 0;
         padding: 0;
         gap: 6px;
       }
       .header-info > .user-badge {
-        flex: 1 1 auto;
-        max-width: 38vw;
+        flex: 1 1 100%;
+        max-width: 100%;
         min-width: 0;
         padding: 6px 8px;
         font-size: 11px;
@@ -8303,12 +8193,40 @@
     // ============================================================
     // SIDEBAR MOBILE
     // ============================================================
+    function syncSidebarAccessibility() {
+      var sidebar = document.getElementById('mainSidebar');
+      var overlay = document.getElementById('sidebarOverlay');
+      var menuButton = document.getElementById('mobileMenuBtn');
+      if (!sidebar) return;
+      if (window.innerWidth > 768) {
+        sidebar.classList.remove('open');
+        sidebar.removeAttribute('aria-hidden');
+        sidebar.removeAttribute('inert');
+        if (overlay) {
+          overlay.classList.remove('show');
+          overlay.style.display = 'none';
+        }
+        if (menuButton) {
+          menuButton.setAttribute('aria-expanded', 'false');
+          menuButton.setAttribute('aria-label', 'Buka navigasi');
+          var menuIcon = menuButton.querySelector('i');
+          if (menuIcon) menuIcon.className = 'fa-solid fa-bars';
+        }
+        return;
+      }
+      var isOpen = sidebar.classList.contains('open');
+      sidebar.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+      sidebar.toggleAttribute('inert', !isOpen);
+    }
+
     function toggleSidebar() {
       var sidebar = document.getElementById('mainSidebar');
       var overlay = document.getElementById('sidebarOverlay');
       if (!sidebar || !overlay) return;
       var isOpen = sidebar.classList.contains('open');
       var menuButton = document.getElementById('mobileMenuBtn');
+      sidebar.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+      sidebar.toggleAttribute('inert', isOpen);
       if (menuButton) {
         menuButton.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
         menuButton.setAttribute('aria-label', isOpen ? 'Buka navigasi' : 'Tutup navigasi');
@@ -8318,6 +8236,7 @@
       if (isOpen) {
         sidebar.classList.remove('open');
         overlay.classList.remove('show');
+        if (menuButton) menuButton.focus();
         setTimeout(function() {
           if (!sidebar.classList.contains('open')) {
             overlay.style.display = 'none';
@@ -8619,17 +8538,13 @@
     function bindSidebarNavigation() {
       var navItems = document.querySelectorAll('.nav-item');
       var sections = document.querySelectorAll('.content-section');
+      syncSidebarAccessibility();
+      window.addEventListener('resize', syncSidebarAccessibility);
 
       function activateSection(targetId) {
         navItems.forEach(function (item) {
           item.classList.toggle('active', item.getAttribute('data-target') === targetId);
         });
-        // Sinkronkan juga bottom nav (mobile) dari satu sumber agar state
-        // tetap konsisten saat viewport berganti desktop <-> mobile
-        document.querySelectorAll('.bnav-item').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-target') === targetId);
-        });
-
         sections.forEach(function (section) {
           var isActive = section.id === targetId;
           section.classList.toggle('active', isActive);
@@ -8691,30 +8606,15 @@
         });
       });
 
-      activateSection('section-overview');
-    }
-
-    // Bottom nav (mobile): klik didelegasikan ke nav-item sidebar agar semua
-    // logika existing (aktif section, redraw grafik, tutup drawer) tetap jalan
-    function bindBottomNav() {
-      var items = document.querySelectorAll('.bnav-item');
-      if (!items.length) return;
-      items.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var targetId = btn.getAttribute('data-target');
-          if (!targetId) return;
-          // Delegasikan ke nav-item sidebar: activateSection mengaktifkan
-          // section DAN menyinkronkan state aktif kedua navigasi
-          var navItem = document.querySelector('.nav-item[data-target="' + targetId + '"]');
-          if (navItem) navItem.click();
-        });
+      document.addEventListener('keydown', function (event) {
+        var sidebar = document.getElementById('mainSidebar');
+        if (event.key === 'Escape' && window.innerWidth <= 768 &&
+            sidebar && sidebar.classList.contains('open')) {
+          toggleSidebar();
+        }
       });
-      // Fallback: bila animasi masuk tidak berjalan (webview di-throttle /
-      // prefers-reduced-motion), pastikan nav tetap di posisi akhir yang benar.
-      setTimeout(function () {
-        var nav = document.getElementById('bottomNav');
-        if (nav) nav.style.animation = 'none';
-      }, 600);
+
+      activateSection('section-overview');
     }
 
     // ============================================================
@@ -8906,7 +8806,6 @@
       runSafely('bindPreviewDiskonProduk', bindPreviewDiskonProduk);
       runSafely('bindStockFilter', bindStockFilter);
       runSafely('bindSidebarNavigation', bindSidebarNavigation);
-      runSafely('bindBottomNav', bindBottomNav);
       runSafely('restoreSidebarCollapse', restoreSidebarCollapse);
       runSafely('pasangTarikSegarkan', pasangTarikSegarkan);
 
